@@ -38,9 +38,11 @@ async def render(start, end):
 def encode():
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS),
                     '-i', str(FRAMES / 'f_%05d.jpg'),
-                    '-vf', 'scale=1080:1920:flags=lanczos',
+                    '-vf', 'scale=1080:1920:out_range=tv:flags=lanczos',
                     '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
-                    '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                    '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-color_range', 'tv',
+                    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                    '-movflags', '+faststart',
                     '-an', str(OUT)], check=True)
     print(f'encoded {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)', flush=True)
 
