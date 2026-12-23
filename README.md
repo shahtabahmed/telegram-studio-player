@@ -132,7 +132,11 @@ a pure function of the playback clock, so the picture pauses, resumes and freeze
 like a real player. The subtitles are the film's **official English WEBVTT cues** looked up
 by movie position (they pause with the picture); the audio switch at 11.4 s crossfades from
 the real Original mix to the real **Music & Effects stem** from blender.org — the dialogue
-audibly drops out, exactly what switching tracks does. The movie renders letterboxed
+audibly drops out, exactly what switching tracks does. The karaoke section is **actually sung**:
+the lyric lines are synthesized with a TTS engine, silence-trimmed, tempo-fitted to the exact
+cue windows (`scripts/make_vocals.py`, cached in `build/vocals/`) and mixed on the karaoke
+windows with the bed ducking underneath — the scripted seek cuts the current line mid-word,
+like a real player scrubbing. The movie renders letterboxed
 (2.35:1 strip on black), the way a real portrait-mode player contains a cinemascope film.
 65 headless-Chromium assertions (`Demo/test_proto.py`) cover the playback logic and the
 Telegram skin: pause bars while playing, play triangle while paused, frozen subtitles on
@@ -185,7 +189,8 @@ Then build as described in the Telegram-iOS README.
 cd Demo && python3 -m http.server 8080   # open http://localhost:8080
 python3 test_proto.py                    # 65 headless-Chromium assertions
 python3 test_stream_mode.py              # fresh-clone streaming check
-python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + synth song)
+python3 scripts/make_vocals.py           # real vocal take for the karaoke lines (z-ai TTS)
+python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + vocal take)
 python3 scripts/render_video.py 0 1799   # 1800 frames @ 60 fps
 python3 scripts/render_video.py          # encode → build/studio-player-demo-final.mp4
 ```
@@ -217,15 +222,16 @@ for a local render, while a clean clone falls back to procedural art (`html.noim
   Studio Player treats MKV as the primary multi-audio source and documents it in the picker
   ("embedded").
 - LRCLIB is opt-in and off by default; the player prefers lyrics that travel with the file.
-- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) synthesized for
-  the render — no copyrighted audio. The video content is real:
+- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) written and
+  synthesized for the render; the vocal is a synthetic TTS voice singing those original lyrics
+  (`scripts/make_vocals.py`) — no copyrighted audio. The video content is real:
 
   **Demo footage** — *Sintel* © Blender Foundation | [sintel.org](https://durian.blender.org),
-  licensed CC-BY 3.0. Movie cut and audio from the shaka-demo-assets DASH rendition
-  ([shaka-project/shaka-player](https://github.com/shaka-project/shaka-player)); original mix
-  and Music & Effects stem from
-  [download.blender.org](https://download.blender.org/durian/movies/); official English and
-  German subtitles from the same DASH package. Used in this demo as permitted by CC-BY, with
-  attribution in this repository and in the submission caption.
+  licensed CC-BY 3.0. Movie cut and English mix from the shaka-demo-assets DASH rendition
+  ([shaka-project/shaka-player](https://github.com/shaka-project/shaka-player)); Music &
+  Effects stem from the official Durian production assets hosted at
+  [media.xiph.org](https://media.xiph.org/sintel/); official English and German subtitles from
+  the same DASH package. Used in this demo as permitted by CC-BY, with attribution in this
+  repository and in the submission caption.
 
 *Unofficial concept, not affiliated with Telegram.*
