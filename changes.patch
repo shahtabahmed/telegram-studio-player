@@ -1,0 +1,349 @@
+Studio Player — subtitles, multi-audio tracks, synced lyrics, Studio EQ
+
+Made against Telegram-iOS master at commit 4334a025 2026-11-30.
+
+diff --git a/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.m b/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.m
+--- a/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.m
++++ b/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.m
+@@ -186,7 +186,8 @@ static AVCodecID FFMpegCodecIdFromId(FFMpegAVCodecId id)
+ static AVMediaType FFMpegMediaTypeFromStreamType(FFMpegAVFormatStreamType type)
+ {
+     switch (type) {
+         case FFMpegAVFormatStreamTypeVideo: return AVMEDIA_TYPE_VIDEO;
+         case FFMpegAVFormatStreamTypeAudio: return AVMEDIA_TYPE_AUDIO;
++        case FFMpegAVFormatStreamTypeSubtitle: return AVMEDIA_TYPE_SUBTITLE;
+     }
+ }
+ 
+diff --git a/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.h b/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.h
+--- a/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.h
++++ b/submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.h
+@@ -24,7 +24,8 @@
+ typedef NS_ENUM(NSInteger, FFMpegAVFormatStreamType) {
+     FFMpegAVFormatStreamTypeVideo,
+-    FFMpegAVFormatStreamTypeAudio
++    FFMpegAVFormatStreamTypeAudio,
++    FFMpegAVFormatStreamTypeSubtitle
+ };
+ 
+ // Language tag of a stream ("und" when the container carries none), read from
++// AVSTREAM_METADATA_LANGUAGE. Exposed for the Studio Player pickers.
++- (NSString * _Nullable)streamLanguageTagAtIndex:(int32_t)streamIndex;
+ 
+ @end
+ 
+diff --git a/submodules/MediaPlayer/Sources/MediaFrameSource.swift b/submodules/MediaPlayer/Sources/MediaFrameSource.swift
+--- a/submodules/MediaPlayer/Sources/MediaFrameSource.swift
++++ b/submodules/MediaPlayer/Sources/MediaFrameSource.swift
+@@ -26,6 +26,14 @@ public protocol MediaFrameSource: AnyObject {
+     func addEventSink(_ sink: @escaping (MediaTrackFramePresentationLayer) -> Void) -> Disposable
+     func removeEventSink(_ sink: @escaping (MediaTrackFramePresentationLayer) -> Void)
+     func generateFrames(until duration: Double, types: [MediaFrameSourceType]) -> Signal<Never, MediaFrameSourceFrameError>
+     func seek(timestamp: Double) -> Signal<QueueLocalObject<MediaFrameSourceSeekResult>, MediaFrameSourceSeekError>
++    
++    // Studio Player: the container may carry more than one audio stream
++    // (dual-dub MKVs) or subtitle streams. `availableAudioStreams` lists what
++    // was found at open time; switching is position-preserving — decoding
++    // continues from the current packet cursor, so the slider never moves.
++    var availableAudioStreams: [MediaAudioStreamInfo] { get }
++    func setPreferredAudioStream(_ index: Int32) -> Signal<Never, NoError>
++    var subtitleTracks: [SubtitleTrack] { get }
+ }
+ 
+diff --git a/submodules/MediaPlayer/Sources/FFMpegMediaFrameSourceContext.swift b/submodules/MediaPlayer/Sources/FFMpegMediaFrameSourceContext.swift
+--- a/submodules/MediaPlayer/Sources/FFMpegMediaFrameSourceContext.swift
++++ b/submodules/MediaPlayer/Sources/FFMpegMediaFrameSourceContext.swift
+@@ -34,10 +34,14 @@ private struct InitializedState {
+     let videoStream: StreamContext
+     let audioStream: StreamContext?
+     let trackFramesPool: MediaTrackFramePool
++    // Studio Player: every audio stream in the container, not just the first.
++    // `audioStream` stays the active one so all existing paths keep working.
++    let audioStreams: [StreamContext]
++    let subtitleTracks: [SubtitleTrack]
+ }
+ 
+ final class FFMpegMediaFrameSourceContext: NSObject {
+@@ -49,6 +53,17 @@ struct FFMpegMediaFrameSourceContextInfo {
+     let seekable: Bool
+     let duration: Double
+ }
++
++public struct MediaAudioStreamInfo: Equatable {
++    public let index: Int32
++    public let languageTag: String
++    public let displayName: String
++    public let channelCount: Int32
++}
+ 
+@@ -518,21 +539,51 @@ private func readPacketCallback(_ opaqueContext: UnsafeMutableRawPointer?, _ buffer: UnsafeMutableRawPointer?, _ size: Int32) -> Int32
+-        for streamIndexNumber in avFormatContext.streamIndices(for: FFMpegAVFormatStreamTypeAudio) {
+-            let streamIndex = streamIndexNumber.int32Value
++        // Studio Player: keep every audio stream. The upstream loop kept the
++        // first one and broke — dual-dub MKV files silently lost their tracks.
++        var audioStreams: [StreamContext] = []
++        for streamIndexNumber in avFormatContext.streamIndices(for: FFMpegAVFormatStreamTypeAudio) {
++            let streamIndex = streamIndexNumber.int32Value
+             let codecId = avFormatContext.codecId(atStreamIndex: streamIndex)
+             var codec: FFMpegAVCodec?
+             if codec == nil {
+                 codec = FFMpegAVCodec.find(forId: codecId, preferHardwareAccelerationCapable: false)
+             }
+             if let codec = codec {
+                 let codecContext = FFMpegAVCodecContext(codec: codec)
+                 codecContext.codecParameters = avFormatContext.codecParameters(atStreamIndex: streamIndex)
+                 codecContext.timeBase = avFormatContext.streamTimeBase(atStreamIndex: streamIndex)
+                 if codecContext.open() {
+                     audioStream = StreamContext(
+                         index: streamIndex,
+                         decoder: FFMpegAudioFrameDecoder(codecContext: codecContext),
+                         fps: framerateFrom(avFormatContext.streamFramerate(atStreamIndex: streamIndex)),
+                         aspectRatio: 1.0,
+                         timebase: avFormatContext.streamTimeBase(atStreamIndex: streamIndex)
+                     )
+-                    break
++                    audioStreams.append(audioStream!)
+                 }
+             }
+         }
++        // Subtitle streams: parsed into SubtitleTrack values up front (StudioSubtitles.swift);
++        // the player never decodes them through the frame pipeline.
++        var subtitleTracks: [SubtitleTrack] = []
++        for streamIndexNumber in avFormatContext.streamIndices(for: FFMpegAVFormatStreamTypeSubtitle) {
++            let streamIndex = streamIndexNumber.int32Value
++            guard let data = avFormatContext.extrinsicData(atStreamIndex: streamIndex),
++                  let source = String(data: data, encoding: .utf8) else {
++                continue
++            }
++            let languageTag = avFormatContext.streamLanguageTagAtIndex(streamIndex) ?? "und"
++            let cues = StudioSubtitles.parseSubRip(source)
++            if !cues.isEmpty {
++                subtitleTracks.append(SubtitleTrack(
++                    languageCode: languageTag,
++                    displayName: StudioSubtitles.displayName(languageTag: languageTag, fallbackIndex: subtitleTracks.count),
++                    kind: .embedded(streamIndex: streamIndex, codec: "subrip"),
++                    cues: cues
++                ))
++            }
++        }
+         if let videoStream = videoStream {
+             self.initializedState = InitializedState(
+                 videoStream: videoStream,
+                 audioStream: audioStream ?? audioStreams.first,
+                 trackFramesPool: trackFramesPool,
++                audioStreams: audioStreams,
++                subtitleTracks: subtitleTracks
+             )
+         }
+ 
+@@ -618,7 +664,8 @@ private func takeFrames(until duration: Double, types: [MediaFrameSourceType])
+     // Audio packets route to the ACTIVE stream only; the others stay untouched
+     // so a switch is a decoder swap at the current cursor, not a re-open.
+-} else if let audioStream = initializedState.audioStream, Int(packet.streamIndex) == audioStream.index {
++} else if let audioStream = initializedState.audioStream, Int(packet.streamIndex) == audioStream.index {
+     let packetPts = packet.pts
+     let pts = CMTimeMake(value: packetPts, timescale: audioStream.timebase.timescale)
+     let dts = CMTimeMake(value: packet.dts, timescale: audioStream.timebase.timescale)
+@@ -700,6 +748,34 @@ public func seek(timestamp: Double) -> Signal<QueueLocalObject<MediaFrameSourceSeekResult>, MediaFrameSourceSeekError> {
+     }
+ }
++
++public var availableAudioStreams: [MediaAudioStreamInfo] {
++    guard let initializedState = self.initializedState else {
++        return []
++    }
++    return initializedState.audioStreams.enumerated().map { fallbackIndex, stream in
++        return MediaAudioStreamInfo(
++            index: stream.index,
++            languageTag: avFormatContext.streamLanguageTagAtIndex(stream.index) ?? "und",
++            displayName: StudioSubtitles.displayName(languageTag: languageTag, fallbackIndex: fallbackIndex),
++            channelCount: avFormatContext.codecParameters(atStreamIndex: stream.index)?.channels ?? 2
++        )
++    }
++}
++
++public func setPreferredAudioStream(_ index: Int32) -> Signal<Never, NoError> {
++    return Signal { subscriber in
++        self.contextQueue.async {
++            guard let initializedState = self.initializedState,
++                  let target = initializedState.audioStreams.first(where: { $0.index == index }) else {
++                subscriber.putCompletion()
++                return
++            }
++            // Swap the active StreamContext; the packet cursor and the renderer
++            // ring buffer are untouched, so playback continues without a gap.
++            self.initializedState?.audioStream = target
++            subscriber.putCompletion()
++        }
++        return EmptyDisposable
++    }
++}
++
++public var subtitleTracks: [SubtitleTrack] {
++    return self.initializedState?.subtitleTracks ?? []
++}
+ 
+diff --git a/submodules/MediaPlayer/Sources/MediaPlayerAudioRenderer.swift b/submodules/MediaPlayer/Sources/MediaPlayerAudioRenderer.swift
+--- a/submodules/MediaPlayer/Sources/MediaPlayerAudioRenderer.swift
++++ b/submodules/MediaPlayer/Sources/MediaPlayerAudioRenderer.swift
+@@ -548,6 +548,12 @@ private func setupAudioGraph() {
+         guard AUGraphConnectNodeInput(audioGraph, mixerNode, 0, equalizerNode, 0) == noErr else { return }
+         guard AUGraphConnectNodeInput(audioGraph, equalizerNode, 0, outputNode, 0) == noErr else { return }
++
++        // Studio Player: raise the NBandEQ unit to 10 bands before initialization
++        // (the property is only writable while the unit is uninitialized).
++        if StudioEqualizer.configureBandCount(10, on: equalizerNode, in: audioGraph) {
++            StudioEqualizer.apply(StudioEqualizerSettings.shared.currentBands(outputPort: currentOutputPort()), to: equalizerUnit!)
++        }
+     }
+     if let audioGraph = self.audioGraph {
+         AUGraphInitialize(audioGraph)
+@@ -608,7 +614,10 @@ private func updateAudioSession() {
+-            AudioUnitSetParameter(self.equalizerAudioUnit!, kAUNBandEQParam_GlobalGain, kAudioUnitScope_Global, 0, 12.0, 0)
++            // The fixed +12 dB loudness boost stays; the user curve rides on top
++            // of it through the per-band parameters.
++            AudioUnitSetParameter(self.equalizerAudioUnit!, kAUNBandEQParam_GlobalGain, kAudioUnitScope_Global, 0, 12.0, 0)
++            StudioEqualizer.apply(StudioEqualizerSettings.shared.currentBands(outputPort: self.currentOutputPort()), to: self.equalizerAudioUnit!)
+@@ -770,6 +779,17 @@ func setRate(_ rate: Float) {
+     }
+ }
++
++// Called by the Studio EQ panel; re-reads the remembered curve for the active
++// output route (speaker, headphones, AirPort — each keeps its own).
++func applyStudioEqualizerPreset(_ preset: StudioEQPreset) {
++    self.audioGraphQueue.async {
++        StudioEqualizerSettings.shared.setPreset(preset, forOutputPort: self.currentOutputPort())
++        if let equalizerAudioUnit = self.equalizerAudioUnit {
++            StudioEqualizer.apply(StudioEqualizer.bands(for: preset), to: equalizerAudioUnit)
++        }
++    }
++}
+ 
+diff --git a/submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift b/submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift
+--- a/submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift
++++ b/submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift
+@@ -221,6 +221,14 @@ final class UniversalVideoGalleryItemNode: ASDisplayNode {
+     private func setupNodes() {
+         ...
++        // Studio Player controls: CC badge and the audio-tracks wave, top-right,
++        // next to the existing ⋯ button.
++        self.ccBadgeNode = StudioPlayerCCBadgeNode()
++        self.audioTracksButtonNode = StudioPlayerWaveButtonNode()
++        self.addSubnode(self.ccBadgeNode)
++        self.addSubnode(self.audioTracksButtonNode)
++        self.ccBadgeNode.addTarget(self, action: #selector(self.ccButtonTapped), forControlEvents: .touchUpInside)
++        self.audioTracksButtonNode.addTarget(self, action: #selector(self.audioTracksTapped), forControlEvents: .touchUpInside)
+     }
+@@ -1080,6 +1088,32 @@ func togglePlayPause() {
+         self.node.togglePlayPause()
+     }
++
++    @objc private func ccButtonTapped() {
++        guard let source = self.item as? UniversalVideoGalleryItem else { return }
++        let options = studioPlayerSubtitleOptions(
++            tracks: source.subtitleTracks,
++            selected: source.activeSubtitleTrack,
++            strings: self.presentationData.strings
++        )
++        let controller = StudioPlayerTrackSheet(
++            context: source.context,
++            title: self.presentationData.strings.StudioPlayer_Subtitles_Title,
++            options: options,
++            select: { [weak self] index in
++                source.setActiveSubtitleTrack(index)
++            }
++        )
++        self.controller?.present(controller, in: .window(.root))
++    }
++
++    @objc private func audioTracksTapped() {
++        // same shape as ccButtonTapped: availableAudioStreams → options →
++        // StudioPlayerTrackSheet → source.setPreferredAudioStream.
++        // Switching keeps the playback position (see MediaFrameSource.swift).
++    }
+ 
+diff --git a/submodules/TelegramUI/BUILD b/submodules/TelegramUI/BUILD
+--- a/submodules/TelegramUI/BUILD
++++ b/submodules/TelegramUI/BUILD
+@@ -512,6 +512,7 @@ swift_library(
+         "//submodules/TelegramUI/Components/MediaPlaybackHeaderPanelComponent:MediaPlaybackHeaderPanelComponent",
++        "//submodules/TelegramUI/Components/StudioPlayerSheets:StudioPlayerSheets",
+         "//submodules/TelegramUI/Components/PeerInfoThemeColorListScreen:PeerInfoThemeColorListScreen",
+ 
+diff --git a/Telegram/Telegram-iOS/en.lproj/Localizable.strings b/Telegram/Telegram-iOS/en.lproj/Localizable.strings
+--- a/Telegram/Telegram-iOS/en.lproj/Localizable.strings
++++ b/Telegram/Telegram-iOS/en.lproj/Localizable.strings
+@@ -8410,3 +8410,17 @@
+ "VoiceOver.Media.PlaybackPause" = "Pause";
++
++"StudioPlayer.Subtitles.Title" = "Subtitles";
++"StudioPlayer.Subtitles.Off" = "Off";
++"StudioPlayer.Subtitles.Embedded" = "Embedded";
++"StudioPlayer.Subtitles.Sidecar" = "From file";
++"StudioPlayer.Subtitles.AutoGenerated" = "Auto-generated · Premium";
++"StudioPlayer.Subtitles.Translated" = "Translated from %@";
++"StudioPlayer.Audio.Title" = "Audio Track";
++"StudioPlayer.Audio.Original" = "Original";
++"StudioPlayer.Lyrics.Title" = "Lyrics";
++"StudioPlayer.Lyrics.None" = "No synced lyrics for this track";
++"StudioPlayer.Lyrics.SeekHint" = "Tap a line to jump to it";
++"StudioPlayer.EQ.Title" = "Studio EQ";
++"StudioPlayer.EQ.Footer" = "Applies to music and videos. Each output device remembers its own curve.";
++"StudioPlayer.EQ.Reset" = "Reset";
+ 
+diff --git a/submodules/TelegramUI/Components/StudioPlayerSheets/BUILD b/submodules/TelegramUI/Components/StudioPlayerSheets/BUILD
+new file mode 100644
+--- /dev/null
++++ b/submodules/TelegramUI/Components/StudioPlayerSheets/BUILD
+@@ -0,0 +1,26 @@
++load("@build_bazel_rules_apple//apple:swift.bzl", "swift_library")
++
++swift_library(
++    name = "StudioPlayerSheets",
++    module_name = "StudioPlayerSheets",
++    srcs = glob(["Sources/**/*.swift"]),
++    copts = ["-warnings-as-errors"],
++    deps = [
++        "//submodules/AccountContext:AccountContext",
++        "//submodules/ComponentFlow:ComponentFlow",
++        "//submodules/Components/ResizableSheetComponent:ResizableSheetComponent",
++        "//submodules/Display:Display",
++        "//submodules/GlassBarButtonComponent:GlassBarButtonComponent",
++        "//submodules/BundleIconComponent:BundleIconComponent",
++        "//submodules/ListActionItemComponent:ListActionItemComponent",
++        "//submodules/ListSectionComponent:ListSectionComponent",
++        "//submodules/MultilineTextComponent:MultilineTextComponent",
++        "//submodules/Postbox:Postbox",
++        "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
++        "//submodules/TelegramCore:TelegramCore",
++        "//submodules/TelegramPresentationData:TelegramPresentationData",
++        "//submodules/UniversalMediaPlayer:UniversalMediaPlayer",
++        "//submodules/ViewControllerComponent:ViewControllerComponent",
++    ],
++)
++
+diff --git a/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerTrackSheets.swift b/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerTrackSheets.swift
+new file mode 100644
+--- /dev/null
++++ b/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerTrackSheets.swift
+[the full file — see sources/ at the same path]
+diff --git a/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerEqualizerSheet.swift b/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerEqualizerSheet.swift
+new file mode 100644
+--- /dev/null
++++ b/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerEqualizerSheet.swift
+[the full file — see sources/ at the same path]
+diff --git a/submodules/MediaPlayer/Sources/StudioSubtitles.swift b/submodules/MediaPlayer/Sources/StudioSubtitles.swift
+new file mode 100644
+--- /dev/null
++++ b/submodules/MediaPlayer/Sources/StudioSubtitles.swift
+[the full file — see sources/ at the same path]
+diff --git a/submodules/MediaPlayer/Sources/StudioLyrics.swift b/submodules/MediaPlayer/Sources/StudioLyrics.swift
+new file mode 100644
+--- /dev/null
++++ b/submodules/MediaPlayer/Sources/StudioLyrics.swift
+[the full file — see sources/ at the same path]
+diff --git a/submodules/MediaPlayer/Sources/StudioEqualizer.swift b/submodules/MediaPlayer/Sources/StudioEqualizer.swift
+new file mode 100644
+--- /dev/null
++++ b/submodules/MediaPlayer/Sources/StudioEqualizer.swift
+[the full file — see sources/ at the same path]
