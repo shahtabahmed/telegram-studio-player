@@ -1,0 +1,7 @@
+/* Studio Player demo assets — placeholder.
+   The photographic plate for the demo (campfire still, album art, contact
+   avatar, chat photo) is baked into this file as data URIs by:
+       python3 scripts/embed_assets.py <campfire.jpg> <album.jpg> <avatar.jpg> <lake.jpg>
+   A clean clone renders fine without it: demo.css falls back to procedural
+   gradient art (html.noimg) so the prototype stays fully interactive.
+   The rendered submission video is always produced from the baked assets. */

@@ -1,0 +1,7 @@
+/* Inter variable font (Telegram iOS UI typeface stand-in) via Google Fonts CDN.
+   The video renderer ships its own local copy; see scripts/render_video.py. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap');
+
+body {
+  font-family: 'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+}
