@@ -78,11 +78,11 @@ def main():
         cam = page.evaluate('window.TL.debug(6200).cam')
         check('device shot at 1.34x after expansion', abs(cam - 1.34) < 0.03, cam)
 
-        # 8 — timestamps tick and slider follows
+        # 8 — timestamps tick and slider follows (real movie position 117.5 + v)
         page.evaluate('window.TL.set(3500)')
-        check('elapsed reads 0:01', page.inner_text('#vpElapsed') == '0:01', page.inner_text('#vpElapsed'))
+        check('elapsed reads 1:59 (real Sintel timecode)', page.inner_text('#vpElapsed') == '1:59', page.inner_text('#vpElapsed'))
         w = float(page.evaluate("parseFloat(document.getElementById('vpFill').style.width)"))
-        check('slider follows playback', 0 < w < 5, w)
+        check('slider follows movie position', 10 < w < 20, w)
 
         # 9 — controls auto-hide after 3 s, return on tap
         page.evaluate('window.TL.set(5800)')
@@ -97,28 +97,30 @@ def main():
         page.evaluate('window.TL.set(7900)')
         check('English row selected', page.evaluate("document.querySelector('.row[data-cc=en]').classList.contains('sel')"))
 
-        # 11 — subtitle renders over the video
+        # 11 — official English subtitle renders over the letterboxed strip
         page.evaluate('window.TL.set(8600)')
         check('subtitle visible', page.evaluate("document.getElementById('vpSub').style.opacity") == '1')
-        check('subtitle text correct', page.inner_text('#vpSubText') == 'The fire crackles in the dark')
+        check('subtitle text is the real VTT cue',
+              page.inner_text('#vpSubText') == 'You\u2019re lucky your blood\u2019s still flowing.',
+              page.inner_text('#vpSubText'))
         check('CC badge lit', page.evaluate("document.getElementById('btnCC').classList.contains('on')"))
         check('toast announces subtitles', page.inner_text('#toastText') == 'Subtitles · English')
 
-        # 12 — second subtitle cue swaps text
-        page.evaluate('window.TL.set(10000)')
-        check('second cue text', page.inner_text('#vpSubText') == 'Sparks climb into the night sky')
+        # 12 — next official cue swaps text (movie position driven)
+        page.evaluate('window.TL.set(10300)')
+        check('next cue text (Thank you.)', page.inner_text('#vpSubText') == 'Thank you.', page.inner_text('#vpSubText'))
 
-        # 13 — audio-track sheet
+        # 13 — audio-track sheet: the two REAL Sintel tracks
         page.evaluate('window.TL.set(11200)')
         rows = page.evaluate("document.querySelectorAll('#sheetAudio .row').length")
-        check('audio sheet lists 4 tracks', rows == 4, rows)
-        check('English marked original', page.evaluate("document.querySelector('.row[data-aud=en]').classList.contains('sel')"))
+        check('audio sheet lists 2 real tracks', rows == 2, rows)
+        check('Original selected before the switch', page.evaluate("document.querySelector('.row[data-aud=orig]').classList.contains('sel')"))
 
-        # 14 — switching to Deutsch
+        # 14 — switching to Music & Effects
         page.evaluate('window.TL.set(12000)')
-        check('Deutsch selected', page.evaluate("document.querySelector('.row[data-aud=de]').classList.contains('sel')"))
-        check('audio tag flips to Deutsch', page.inner_text('#vpAudioTag') == 'Deutsch')
-        check('toast announces Deutsch', page.inner_text('#toastText') == 'Audio · Deutsch')
+        check('Music & Effects selected', page.evaluate("document.querySelector('.row[data-aud=me]').classList.contains('sel')"))
+        check('audio tag flips to M&E', page.inner_text('#vpAudioTag') == 'Music & Effects')
+        check('toast announces the switch', page.inner_text('#toastText') == 'Audio · Music & Effects')
 
         # 15 — pause freezes everything, icons flip
         v1 = page.evaluate('window.TL.debug(13000).videoT')
@@ -182,6 +184,47 @@ def main():
         html_out = page.evaluate("document.querySelector('.stage').outerHTML")
         leaked = [tok for tok in ('NaN', 'undefined') if tok in html_out]
         check('no NaN/undefined leaks', not leaked, leaked)
+
+        # 24 — Telegram skin: wallpaper, doodle pattern, pill header, ticks
+        check('chat wallpaper gradient',
+              page.evaluate("getComputedStyle(document.getElementById('scChat')).backgroundImage.includes('linear-gradient')"))
+        check('doodle pattern layer',
+              page.evaluate("getComputedStyle(document.querySelector('.sc-chat'), '::before').backgroundImage.includes('svg+xml')"))
+        check('centered pill header', page.evaluate("!!document.querySelector('.nav-pill')"))
+        check('call + video icons in nav',
+              page.evaluate("!!document.querySelector('.nav-call') && !!document.querySelector('.nav-video')"))
+        check('double read ticks on outgoing bubble', page.evaluate("!!document.querySelector('.ticks')"))
+        check('inline timestamps on bubbles',
+              page.evaluate("!!document.querySelector('.meta-in') && !!document.querySelector('.meta-out')"))
+        check('emoji message present', page.evaluate("!!document.getElementById('emojiPop')"))
+        page.evaluate('window.TL.set(2000)')
+        check('emoji popped in by t=2.0s',
+              page.evaluate("document.getElementById('emojiPop').style.opacity") == '1')
+        page.evaluate('window.TL.set(800)')
+        check('emoji hidden before its beat',
+              page.evaluate("document.getElementById('emojiPop').style.opacity") == '0')
+
+        # 25 — real movie frames: baked Sintel sprite sheets scrub with the clock
+        nsp = page.evaluate('window.SPRITES.length')
+        check('8 baked sprite sheets loaded', nsp == 8, nsp)
+        check('all sheets decoded (SPRITES_READY)', page.evaluate('window.SPRITES_READY') == True,
+              page.evaluate('window.SPRITES_READY'))
+        page.evaluate('window.TL.set(3000)')
+        bp1 = page.evaluate("document.getElementById('vidFrame').style.backgroundPosition")
+        page.evaluate('window.TL.set(3500)')
+        bp2 = page.evaluate("document.getElementById('vidFrame').style.backgroundPosition")
+        check('movie frame advances with the master clock', bp1 != bp2, (bp1, bp2))
+        page.evaluate('window.TL.set(3000)')
+        bp3 = page.evaluate("document.getElementById('vidFrame').style.backgroundPosition")
+        check('movie frame scrub deterministic', bp1 == bp3, (bp1, bp3))
+        check('letterbox strip geometry (2.35:1 contained)',
+              page.evaluate("Math.abs(document.getElementById('vidFrame').getBoundingClientRect().height / "
+                            "document.getElementById('vidFrame').getBoundingClientRect().width - 272/640) < 0.01"))
+        page.evaluate('window.TL.set(1000)')
+        check('chat thumbnail uses the plate or the fallback',
+              page.evaluate(
+                  "getComputedStyle(document.getElementById('thumbCamp')).backgroundImage"
+                  ".includes('data:image') || document.documentElement.classList.contains('noimg-camp')"))
 
         browser.close()
 
