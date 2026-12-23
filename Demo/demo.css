@@ -90,35 +90,56 @@ html.export * { transition: none !important; animation: none !important; }
 /* scene switching is opacity-driven from demo.js */
 .scene { position: absolute; inset: 0; }
 
-/* ================================================= CHAT */
-.sc-chat { background: #eceff4; display: flex; flex-direction: column; }
+/* ================================================= CHAT — Telegram wallpaper */
+.sc-chat {
+  background:
+    radial-gradient(120% 70% at 18% 8%, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(110% 65% at 88% 24%, rgba(120,225,190,.35) 0%, rgba(120,225,190,0) 60%),
+    radial-gradient(130% 70% at 50% 100%, rgba(90,160,220,.30) 0%, rgba(90,160,220,0) 62%),
+    linear-gradient(168deg, #64a9d8 0%, #6cb8d4 30%, #7cc9b4 62%, #a4dd8e 100%);
+  display: flex; flex-direction: column;
+}
+.sc-chat::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 30l3.5 7 7.5 1-5.5 5.5 1.4 7.5-6.9-3.6-6.9 3.6 1.4-7.5L11 38l7.5-1z'/%3E%3Cpath d='M96 18c-3-4-9-2.5-9 2 0 3.5 5 7 9 10 4-3 9-6.5 9-10 0-4.5-6-6-9-2z'/%3E%3Ccircle cx='128' cy='62' r='7'/%3E%3Cpath d='M18 96c6-8 14-8 20 0M12 100c9-11 25-11 34 0'/%3E%3Cpath d='M70 58c0-5 4-9 9-9s9 4 9 9-9 14-9 14-9-9-9-9z'/%3E%3Cpath d='M104 92l6-14 6 14-12-8h12'/%3E%3Ccircle cx='52' cy='120' r='4.5'/%3E%3Cpath d='M84 128c5-4 12-4 17 0'/%3E%3Cpath d='M132 118c4 2 4 8 0 10s-10-2-8-7 6-5 8-3z'/%3E%3Ccircle cx='30' cy='66' r='2.6'/%3E%3Ccircle cx='118' cy='136' r='2.6'/%3E%3Ccircle cx='66' cy='14' r='2.6'/%3E%3Cpath d='M46 82l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
 
 .chat-nav {
-  height: 96px; padding: 52px 14px 0 12px;
-  display: flex; align-items: center; gap: 10px;
-  background: rgba(255,255,255,.96);
-  border-bottom: .5px solid #d5d9e0;
+  position: relative; z-index: 5;
+  height: 96px; padding: 52px 12px 0;
+  display: flex; align-items: center;
+  background: rgba(247,250,252,.92);
+  border-bottom: .5px solid rgba(160,175,190,.55);
   color: #000;
 }
 .nav-back { width: 13px; height: 21px; color: #007aff; flex: none; }
+.nav-pill {
+  position: absolute; left: 50%; top: 52px; bottom: 0;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 9px;
+}
 .chat-avatar {
-  width: 38px; height: 38px; border-radius: 50%;
+  width: 37px; height: 37px; border-radius: 50%;
   background-size: cover; background-position: center;
   background-image: var(--img-avatar, none);
   flex: none;
   position: relative; overflow: hidden;
 }
-.chat-navname { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
-.chat-navname b { font-size: 16px; font-weight: 600; }
-.chat-navname span { font-size: 12.5px; color: #8a919c; }
-.nav-ic { width: 21px; height: 21px; fill: #007aff; flex: none; margin-right: 8px; }
+.chat-navname { display: flex; flex-direction: column; line-height: 1.15; align-items: center; }
+.chat-navname b { font-size: 15.5px; font-weight: 600; }
+.chat-navname span { font-size: 12px; color: #8a919c; }
+.nav-ic { width: 21px; height: 21px; fill: #007aff; flex: none; }
+.nav-call { position: absolute; right: 46px; }
+.nav-video { position: absolute; right: 14px; width: 24px; height: 18px; }
 
 .chat-body { flex: 1; padding: 12px 12px 8px; overflow: hidden; }
 
 .chat-date { text-align: center; margin: 4px 0 12px; }
 .chat-date span {
-  font-size: 12px; font-weight: 500; color: #7d8590;
-  background: rgba(255,255,255,.82); border-radius: 12px; padding: 4px 12px;
+  font-size: 12px; font-weight: 500; color: #4d5a66;
+  background: rgba(255,255,255,.78); border-radius: 12px; padding: 4px 12px;
 }
 
 .msg { display: flex; margin-bottom: 9px; }
@@ -128,6 +149,28 @@ html.export * { transition: none !important; animation: none !important; }
 .bubble { position: relative; font-size: 15px; line-height: 1.28; color: #000; }
 .bubble-text { background: #fff; border-radius: 17px; padding: 8px 12px; max-width: 272px; }
 .msg-out .bubble-text { background: #63ca6c; color: #fff; }
+.meta-in {
+  display: inline-block;
+  font-size: 11px; color: #8a919c;
+  margin-left: 10px; transform: translateY(3px);
+  white-space: nowrap;
+}
+.meta-out {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; color: rgba(255,255,255,.92);
+  margin-left: 10px; transform: translateY(3px);
+  white-space: nowrap;
+}
+.ticks { width: 16px; height: 11px; }
+
+.emoji-solo {
+  font-size: 46px; line-height: 1.15;
+  margin: 2px 0 0 12px;
+  opacity: 0;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  text-shadow: 0 6px 18px rgba(60,30,0,.25);
+}
 
 .bubble-photo { background: #fff; border-radius: 17px; padding: 3px; }
 .ph-lake { width: 238px; height: 158px; border-radius: 14px; }
@@ -162,10 +205,12 @@ html.export * { transition: none !important; animation: none !important; }
 .music-play { width: 34px; height: 34px; flex: none; }
 
 .chat-input {
-  height: 74px; background: rgba(255,255,255,.98);
-  border-top: .5px solid #d5d9e0;
+  height: 64px; margin: 0 10px 12px;
+  background: rgba(255,255,255,.95);
+  border-radius: 21px;
+  box-shadow: 0 1px 6px rgba(40,60,80,.12);
   display: flex; align-items: center; gap: 10px;
-  padding: 0 16px 16px;
+  padding: 0 14px;
   color: #8a919c;
 }
 .in-clip { width: 20px; height: 20px; color: #007aff; }
@@ -176,7 +221,7 @@ html.export * { transition: none !important; animation: none !important; }
 .chat-mini {
   position: absolute; left: 0; right: 0; top: 96px; height: 54px;
   background: rgba(255,255,255,.97);
-  border-bottom: .5px solid #d5d9e0;
+  border-bottom: .5px solid rgba(160,175,190,.55);
   display: flex; align-items: center; gap: 10px;
   padding: 0 14px;
   opacity: 0;
@@ -194,53 +239,82 @@ html.export * { transition: none !important; animation: none !important; }
 .chat-mini svg { width: 18px; height: 18px; flex: none; }
 
 /* ================================================= PHOTO FALLBACKS
-   --img-* come from assets.css (baked by scripts/embed_assets.py);
-   when a clone has no baked assets the gradient layers show instead. */
+   --img-* come from assets.css (baked by scripts/embed_assets.py).
+   Detection is per-variable (html.noimg) and sprite sheets get their own
+   html.nosprites flag, so a clean clone that ships only some files still
+   shows the rest; the player falls back to procedural fire art. */
 .ph { background-size: cover; background-position: center; position: relative; overflow: hidden; }
 .ph-camp { background-image: var(--img-camp, none); }
 .ph-lake { background-image: var(--img-lake, none); }
-.ph-vid  { background-image: var(--img-camp, none); background-size: cover; }
 .ph-fallback { position: absolute; inset: 0; display: none; }
 
-html.noimg .ph-fallback { display: block; }
-html.noimg .ph-camp, html.noimg .ph-vid {
+html.noimg-camp .ph-fallback[data-fb="camp"] { display: block; }
+html.noimg-camp .ph-camp,
+html.noimg-camp .vid-frame {
   background-image:
     radial-gradient(120% 90% at 50% 100%, #7a3d16 0%, #3c1c0a 42%, #12100c 100%),
     linear-gradient(180deg, #10140e 0%, #1c150e 100%);
 }
-html.noimg .ph-camp::after, html.noimg .ph-vid::after {
+html.noimg-camp .ph-camp::after,
+html.noimg-camp .vid-frame::after {
   content: ""; position: absolute; left: 46%; top: 58%; width: 30%; height: 34%;
   background: radial-gradient(circle, rgba(255,190,90,.95) 0%, rgba(255,120,40,.5) 45%, rgba(255,80,20,0) 75%);
   border-radius: 50%;
 }
-html.noimg .ph-lake {
+html.noimg-lake .ph-fallback[data-fb="lake"] { display: none; }
+html.noimg-lake .ph-lake {
   background-image:
     linear-gradient(180deg, #f2b9a0 0%, #d98d7e 34%, #6e8ba0 60%, #43607a 100%);
 }
-html.noimg [data-fb="lake"] { display: none; }
-html.noimg .ph-lake::after {
+html.noimg-lake .ph-lake::after {
   content: ""; position: absolute; inset: auto 0 0 0; height: 55%;
   background: linear-gradient(180deg, rgba(35,60,80,.35), rgba(15,30,45,.65));
 }
-html.noimg .art-album, html.noimg .art-big {
+html.noimg-album .art-album, html.noimg-album .art-big {
   background-image:
     radial-gradient(80% 60% at 30% 20%, rgba(120,255,190,.85) 0%, rgba(40,160,120,.5) 40%, rgba(10,40,60,0) 70%),
     radial-gradient(90% 70% at 70% 55%, rgba(90,230,160,.7) 0%, rgba(30,120,110,.45) 45%, rgba(8,30,50,0) 72%),
     linear-gradient(180deg, #0a2a3a 0%, #061824 100%);
 }
-html.noimg .chat-avatar { background-image: linear-gradient(160deg, #c9b8d8, #8f7bb0); }
-html.noimg .art-mini {
+html.noimg-album .art-mini {
   background-image:
     radial-gradient(80% 60% at 30% 20%, rgba(120,255,190,.85) 0%, rgba(40,160,120,.5) 40%, rgba(10,40,60,0) 70%),
     linear-gradient(180deg, #0a2a3a 0%, #061824 100%);
 }
-html.noimg [data-fb="avatar"], html.noimg [data-fb="album"], html.noimg [data-fb="camp"] { display: none; }
+html.noimg-avatar .chat-avatar { background-image: linear-gradient(160deg, #c9b8d8, #8f7bb0); }
+html.noimg-album [data-fb="album"], html.noimg-camp [data-fb="camp"],
+html.noimg-avatar [data-fb="avatar"] { display: none; }
 
 /* ================================================= VIDEO PLAYER */
 .sc-player { background: #000; color: #fff; }
 
 .vidwrap { position: absolute; inset: 0; overflow: hidden; }
-.ph-vid { position: absolute; inset: -6%; will-change: transform; }
+/* outside the strip everything is BLACK, like a real letterboxed player */
+.ph-vid { position: absolute; inset: 0; background: #000; }
+/* the movie letterbox: real players contain the picture in portrait —
+   Sintel is 2.35:1, so it renders as a cinematic strip across the middle.
+   The strip is exactly the baked 640x272 sprite tile scaled to screen width.
+   Without sprites the CSS poster (a real movie frame) fills the strip. */
+.vid-frame {
+  position: absolute; left: 0; top: 50%; width: 100%;
+  aspect-ratio: 640 / 272;
+  transform: translateY(-50%);
+  background-image: var(--img-camp, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  will-change: background-position;
+}
+/* stream mode (fresh clone, no baked sheets): the REAL movie, streamed
+   from the public DASH test asset, in exactly the same strip geometry */
+.vid-video {
+  position: absolute; left: 0; top: 50%; width: 100%;
+  aspect-ratio: 640 / 272;
+  transform: translateY(-50%);
+  object-fit: fill;
+  background: #000;
+  pointer-events: none;
+}
 .vid-shade {
   position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,0) 22%,
@@ -303,8 +377,9 @@ html.noimg [data-fb="avatar"], html.noimg [data-fb="album"], html.noimg [data-fb
 .vp-cctag, .vp-audiotag { opacity: 0; }
 .vp-cctag.show, .vp-audiotag.show { opacity: 1; }
 
+/* subtitles sit inside the letterboxed strip, like iOS players overlay them */
 .vp-sub {
-  position: absolute; left: 30px; right: 30px; bottom: 130px;
+  position: absolute; left: 30px; right: 30px; bottom: 368px;
   text-align: center; opacity: 0;
 }
 .vp-sub span {

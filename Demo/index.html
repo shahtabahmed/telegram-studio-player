@@ -42,12 +42,15 @@
         <div class="scene sc-chat" id="scChat">
           <div class="chat-nav">
             <svg class="nav-back" viewBox="0 0 12 20"><path d="M10.5 1.5 2.5 10l8 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <div class="chat-avatar" id="chatAvatar"><div class="ph-fallback" data-fb="avatar"></div></div>
-            <div class="chat-navname">
-              <b>Nadia</b>
-              <span>online</span>
+            <div class="nav-pill">
+              <div class="chat-avatar" id="chatAvatar"><div class="ph-fallback" data-fb="avatar"></div></div>
+              <div class="chat-navname">
+                <b>Nadia</b>
+                <span>last seen just now</span>
+              </div>
             </div>
-            <svg class="nav-ic" viewBox="0 0 20 20"><path d="M4 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" opacity=".9"/></svg>
+            <svg class="nav-ic nav-call" viewBox="0 0 20 20"><path d="M4.2 2.8c.6-.6 1.6-.5 2.2.1l1.8 2c.5.6.5 1.5-.1 2l-.9.9c-.3.3-.3.7-.1 1.1a12 12 0 0 0 4 4c.4.2.8.2 1.1-.1l.9-.9c.5-.6 1.4-.6 2-.1l2 1.8c.6.6.7 1.6.1 2.2l-1 1c-.8.8-2 1-3.1.6A16.5 16.5 0 0 1 3.6 7.9c-.4-1.1-.2-2.3.6-3.1Z"/></svg>
+            <svg class="nav-ic nav-video" viewBox="0 0 22 16"><rect x="1" y="2.5" width="13.5" height="11" rx="3" fill="currentColor"/><path d="M15.5 6.6 20 4a.8.8 0 0 1 1.2.7v6.6a.8.8 0 0 1-1.2.7l-4.5-2.6Z"/></svg>
           </div>
 
           <div class="chat-body">
@@ -61,13 +64,13 @@
             </div>
 
             <div class="msg msg-in">
-              <div class="bubble bubble-text">That trip was unreal. I cut the campfire video — the song from the car ride is attached, listen to it with headphones</div>
+              <div class="bubble bubble-text">That Sintel campfire scene is unreal. I sent you the movie file with both audio tracks — switch them, and turn on the subs. The song is attached too<span class="meta-in">08:24</span></div>
             </div>
 
             <div class="msg msg-in msg-album">
               <div class="bubble bubble-video" id="videoThumb">
                 <div class="ph ph-camp" id="thumbCamp"><div class="ph-fallback" data-fb="camp"></div></div>
-                <span class="vdur">0:12</span>
+                <span class="vdur">14:48</span>
                 <span class="meta on-media">08:25</span>
               </div>
               <div class="bubble bubble-music" id="musicBubble">
@@ -81,7 +84,11 @@
             </div>
 
             <div class="msg msg-out">
-              <div class="bubble bubble-text">downloading both — the lyrics view is unreal</div>
+              <div class="bubble bubble-text">downloading both — the lyrics view is unreal<span class="meta-out">17:02<svg class="ticks" viewBox="0 0 18 12"><path d="M1.5 6.8 5 10.2 11.5 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 8.6l1.2 1.6L14.5 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+
+            <div class="msg msg-in">
+              <div class="emoji-solo" id="emojiPop">🔥</div>
             </div>
           </div>
 
@@ -95,13 +102,16 @@
         <!-- ================= VIDEO PLAYER ================= -->
         <div class="scene sc-player" id="scPlayer">
           <div class="vidwrap" id="vidWrap">
-            <div class="ph ph-vid" id="videoArt"><div class="ph-fallback" data-fb="camp"></div></div>
+            <div class="ph ph-vid" id="videoArt">
+              <div class="vid-frame" id="vidFrame"></div>
+              <div class="ph-fallback" data-fb="camp"></div>
+            </div>
             <div class="vid-shade"></div>
           </div>
 
           <div class="vp-top" id="vpTop">
             <svg class="vp-back" viewBox="0 0 12 20"><path d="M10.5 1.5 2.5 10l8 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <div class="vp-title"><b>Nadia</b><span>video · 1080p</span></div>
+            <div class="vp-title"><b>Nadia</b><span>video · 480p</span></div>
             <div class="vp-actions">
               <svg class="vp-wave" id="btnAudio" viewBox="0 0 22 14"><path d="M1 7h2M5 4v6M9 1.5v11M13 4.5v5M17 2.5v9M21 7h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
               <span class="vp-cc" id="btnCC">CC</span>
@@ -119,12 +129,12 @@
           </div>
 
           <div class="vp-bottom" id="vpBottom">
-            <div class="vp-times"><span id="vpElapsed">0:00</span><span id="vpRemain">−1:47</span></div>
+            <div class="vp-times"><span id="vpElapsed">1:58</span><span id="vpRemain">−12:51</span></div>
             <div class="vp-slider"><div class="vp-track"></div><div class="vp-fill" id="vpFill"></div><div class="vp-dot" id="vpDot"></div></div>
             <div class="vp-trackmeta"><span class="vp-audiotag" id="vpAudioTag">English · Original</span><span class="vp-cctag" id="vpCcTag">CC · English</span></div>
           </div>
 
-          <div class="vp-sub" id="vpSub"><span id="vpSubText">The fire crackles in the dark</span></div>
+          <div class="vp-sub" id="vpSub"><span id="vpSubText">You&#8217;re a fool for traveling alone</span></div>
 
           <!-- subtitles sheet -->
           <div class="sheet sheet-dark" id="sheetCC">
@@ -136,14 +146,12 @@
             <div class="row" data-cc="auto"><span>Auto-translate</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
 
-          <!-- audio tracks sheet -->
+          <!-- audio tracks sheet — the two real Sintel tracks -->
           <div class="sheet sheet-dark" id="sheetAudio">
             <div class="sheet-grab"></div>
             <div class="sheet-title">Audio Track</div>
-            <div class="row" data-aud="en"><span>English <i class="orig">Original</i></span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div class="row" data-aud="de"><span>Deutsch</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div class="row" data-aud="fr"><span>Français</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <div class="row" data-aud="ja"><span>日本語</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-aud="orig"><span>English <i class="orig">Original</i></span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-aud="me"><span>Music &amp; Effects <i class="orig">no dialogue</i></span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
         </div>
 
@@ -206,6 +214,14 @@
     </div>
   </div>
 </div>
+<script src="sprite0.js"></script>
+<script src="sprite1.js"></script>
+<script src="sprite2.js"></script>
+<script src="sprite3.js"></script>
+<script src="sprite4.js"></script>
+<script src="sprite5.js"></script>
+<script src="sprite6.js"></script>
+<script src="sprite7.js"></script>
 <script src="demo.js"></script>
 </body>
 </html>
