@@ -198,10 +198,11 @@ python3 scripts/embed_assets.py ...      # photographic plate → assets.css
 ```
 
 Open `Demo/index.html` without `?video=1` for an interactive replay: every tap jumps the clock
-to the next scripted beat and the movie actually plays. `assets.css` ships with the album art,
-avatar and chat photo baked in; without `sprite*.js` the player streams the real movie from
-the public DASH test asset (per-variable fallbacks, `html.noimg-*`), and
-`scripts/embed_assets.py` / `scripts/bake_sintel.py` bake the offline plate for a fresh render.
+to the next scripted beat and the movie actually plays. `assets.css` ships as a placeholder —
+`scripts/embed_assets.py` bakes the photographic plate (album art, avatar, chat photo) into it
+for a local render, while a clean clone falls back to procedural art (`html.noimg-*`); without
+`sprite*.js` the player streams the real movie from the public DASH test asset, and
+`scripts/bake_sintel.py` bakes the offline sprite sheets for a fresh render.
 
 ## Notes
 
