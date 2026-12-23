@@ -7,9 +7,11 @@ Replace `@your_handle` with your Telegram username, and put the repo link in "So
 
 🎬 Studio Player
 
-Open any video and tap CC — subtitles on and off, any language, or auto-translate. Tap the wave to switch the file's audio — original or another dub, instantly, without losing your position. In the music player, lyrics scroll word by word in sync — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play. It even remembers your curve per headphones.
+Real footage, real subtitles. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player, lyrics scroll word by word in sync — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
 
 By @your_handle · Source Code
+
+*Demo content: "Sintel" © Blender Foundation — cc.by 3.0*
 
 ---
 
@@ -17,9 +19,11 @@ By @your_handle · Source Code
 
 🎬 Studio Player
 
-Tap CC for subtitles in any language, tap the wave to switch dubs, read lyrics that scroll word by word, and shape everything with a 10-band Studio EQ.
+Real movie, real synced subtitles, real audio-track switching — plus word-by-word karaoke lyrics and a 10-band Studio EQ.
 
 By @your_handle · Source Code
+
+*Demo content: "Sintel" © Blender Foundation — cc.by 3.0*
 
 ---
 
@@ -31,3 +35,10 @@ By @your_handle · Source Code
 2. Push the repo to GitHub first — the caption links it as "Source Code".
 3. Emoji + bold title, imperative body, "By @handle · Source Code" line — matches the
    channel's post anatomy (post #266 rules: working code + demo video).
+4. The CC-BY attribution line stays in the caption — Blender's license requires it when
+   the footage is shown publicly.
+5. What the demo actually shows (all real, no mock data in the player):
+   - the movie is Sintel 1:57–2:09 (campfire scene), official English WEBVTT subtitles;
+   - the audio switch is the film's real Original mix → real Music & Effects stem
+     (that's why the dialogue disappears when the toast says "Audio · Music & Effects");
+   - the song ("Northern Sky") is synthesized for the demo — no copyrighted music.
