@@ -116,7 +116,7 @@ path, it just had no UI and no bands.
 changes.patch        the whole change as one diff against Telegram-iOS (apply it, see below)
 sources/             every new file in full, at its path in Telegram-iOS
 Demo/                the interactive prototype + the deterministic renderer that produced the video
-media/               vector stills from the demo
+media/               stills captured straight from the demo renderer
 ```
 
 The demo video is **rendered, not screen-recorded**: `Demo/index.html` is a Telegram-iOS
@@ -132,11 +132,19 @@ a pure function of the playback clock, so the picture pauses, resumes and freeze
 like a real player. The subtitles are the film's **official English WEBVTT cues** looked up
 by movie position (they pause with the picture); the audio switch at 11.4 s crossfades from
 the real Original mix to the real **Music & Effects stem** from blender.org — the dialogue
-audibly drops out, exactly what switching tracks does. The karaoke section is **actually sung**:
-the lyric lines are synthesized with a TTS engine, silence-trimmed, tempo-fitted to the exact
-cue windows (`scripts/make_vocals.py`, cached in `build/vocals/`) and mixed on the karaoke
-windows with the bed ducking underneath — the scripted seek cuts the current line mid-word,
-like a real player scrubbing. The movie renders letterboxed
+audibly drops out, exactly what switching tracks does. The karaoke section is **actually sung**
+over a full-band arrangement: the lyric lines are exactly one 3.4 s bar apart, so the song
+runs at 70.59 BPM with one chord per line (Am – F – C … F after the seek) — kick/snare/hat
+groove, side-chained sub bass, detuned pads, a dotted-eighth arp pluck and a bell motif
+(`scripts/make_audio.py`). The vocal lines are synthesized with a TTS engine, silence-trimmed,
+tempo-fitted to the exact cue windows (`scripts/make_vocals.py`, cached in `build/vocals/`)
+and mixed with a produced chain — double-tracked takes, dotted-eighth slap delay, room
+reverb — on the karaoke windows while the bed ducks underneath. The scripted seek at 25.1 s
+is an audible 80 ms player gap into a fresh downbeat, and the line it interrupts fades out
+mid-word, like a real player scrubbing. The README stills in `media/` are **real captures**
+of this demo: `scripts/capture_stills.py` scrubs the renderer to the exact video beats and
+screenshots the phone screen (the WebP plates are embedded in the SVG wrappers, so the repo
+stays text-only). The movie renders letterboxed
 (2.35:1 strip on black), the way a real portrait-mode player contains a cinemascope film.
 65 headless-Chromium assertions (`Demo/test_proto.py`) cover the playback logic and the
 Telegram skin: pause bars while playing, play triangle while paused, frozen subtitles on
@@ -190,7 +198,8 @@ cd Demo && python3 -m http.server 8080   # open http://localhost:8080
 python3 test_proto.py                    # 65 headless-Chromium assertions
 python3 test_stream_mode.py              # fresh-clone streaming check
 python3 scripts/make_vocals.py           # real vocal take for the karaoke lines (z-ai TTS)
-python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + vocal take)
+python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + full-band song)
+python3 scripts/capture_stills.py        # README stills: real screenshots of the demo beats
 python3 scripts/render_video.py 0 1799   # 1800 frames @ 60 fps
 python3 scripts/render_video.py          # encode → build/studio-player-demo-final.mp4
 ```
@@ -222,9 +231,10 @@ for a local render, while a clean clone falls back to procedural art (`html.noim
   Studio Player treats MKV as the primary multi-audio source and documents it in the picker
   ("embedded").
 - LRCLIB is opt-in and off by default; the player prefers lyrics that travel with the file.
-- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) written and
-  synthesized for the render; the vocal is a synthetic TTS voice singing those original lyrics
-  (`scripts/make_vocals.py`) — no copyrighted audio. The video content is real:
+- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) written, arranged
+  and synthesized for the render — drums, sub bass, pads, plucks around a synthetic TTS voice
+  singing the original lyrics (`scripts/make_audio.py`, `scripts/make_vocals.py`) — no
+  copyrighted audio. The video content is real:
 
   **Demo footage** — *Sintel* © Blender Foundation | [sintel.org](https://durian.blender.org),
   licensed CC-BY 3.0. Movie cut and English mix from the shaka-demo-assets DASH rendition

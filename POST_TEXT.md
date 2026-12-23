@@ -7,7 +7,7 @@ Replace `@your_handle` with your Telegram username, and put the repo link in "So
 
 🎬 Studio Player
 
-Real footage, real subtitles. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player a vocal take sings the lyrics word by word in sync with the karaoke highlight — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
+Real footage, real subtitles. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player a full-band track — drums, bass, chords — carries a vocal that sings the lyrics word by word in sync with the karaoke highlight — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
 
 By @your_handle · Source Code
 
@@ -41,5 +41,5 @@ By @your_handle · Source Code
    - the movie is Sintel 1:57–2:09 (campfire scene), official English WEBVTT subtitles;
    - the audio switch is the film's real Original mix → real Music & Effects stem
      (that's why the dialogue disappears when the toast says "Audio · Music & Effects");
-   - the song ("Northern Sky") is written and synthesized for the demo; the vocal is a
-     synthetic TTS voice singing those original lyrics — no copyrighted music.
+   - the song ("Northern Sky") is written, arranged and synthesized for the demo — drums, bass,
+     chords and plucks under a synthetic TTS vocal singing the original lyrics — no copyrighted music.
