@@ -9,8 +9,12 @@ Layers:
              switch (wall 11.4 s) the track crossfades from the real
              Original mix to the real Music & Effects stem (blender.org) —
              the dialogue audibly drops out, exactly like a real player.
- 15.7-30 s   "Northern Sky": warm pad + pentatonic pluck melody that follows
-             the karaoke lyric lines, with a soft swell after the lyric seek.
+ 15.7-30 s   "Northern Sky": warm pad + pentatonic pluck melody under the REAL
+             vocal take (build/vocals/v*.wav from scripts/make_vocals.py),
+             placed on the exact karaoke windows — the voice rides the word
+             sweep while the bed ducks under it like a real mix. The scripted
+             seek skips the gap lines, and the line it interrupts fades out
+             mid-word at the scrub, exactly like a real player.
 
 Deterministic numpy synthesis + sample-exact resampling of the source audio.
 """
@@ -18,6 +22,9 @@ import wave
 from pathlib import Path
 
 import numpy as np
+
+from make_vocals import LYRICS as KARAOKE_LINES
+from make_vocals import audible_window as lyric_window
 
 SR = 44100
 DUR = 30.0
@@ -29,6 +36,9 @@ OUT = BUILD / 'soundtrack.wav'
 VIDEO_PLAY = [(2.500, 12.800), (13.700, 14.500)]
 AUDIO_SWITCH = 11.400          # wall s: Original -> Music & Effects
 FADE = 0.450                   # crossfade length, s
+
+VOC_GAIN = 0.55                # vocal clip peak after normalisation
+VOC_DUCK = 0.55                # music-bed level under the voice
 
 # A minor pentatonic on A3 (220 Hz)
 SCALE = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0]
@@ -75,6 +85,15 @@ def load_wav(path):
     assert sr == SR and nch == 2 and sw == 2, f'unexpected wav shape: {sr} {nch}ch {sw * 8}bit'
     pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32767.0
     return pcm.reshape(-1, 2)
+
+
+def load_wav_mono(path):
+    """Mono s16 44.1 kHz clip (the fitted vocal takes) as float64."""
+    with wave.open(str(path), 'rb') as w:
+        sr, nch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        raw = w.readframes(w.getnframes())
+    assert sr == SR and nch == 1 and sw == 2, f'unexpected clip shape: {sr} {nch}ch {sw * 8}bit'
+    return np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32767.0
 
 
 def video_clock(t_wall):
@@ -159,6 +178,45 @@ def main():
         sig2 = tone(f * 2, dur * .8, gain * .3, a=.006, d=dur * .5)
         add(left, sig2, off, .3)
         add(right, sig2, off, .45)
+
+    # ---- the real vocal take, placed on the karaoke windows ----
+    voc = np.zeros(total)
+    for i, (_, a, b) in enumerate(KARAOKE_LINES):
+        clip = BUILD / 'vocals' / f'v{i}.wav'
+        win = lyric_window(a, b)
+        if not clip.exists() or win is None:
+            continue
+        wa, we = win
+        x = load_wav_mono(clip)
+        full = len(x)
+        peak = float(np.abs(x).max()) if full else 0.0
+        if peak <= 1e-9:
+            continue
+        x = x / peak * VOC_GAIN
+        cap = int((we - wa) * SR)      # the seek / video end cut the line
+        x = x[:cap]
+        n = len(x)
+        if n < 200:
+            continue
+        na = min(int(.06 * SR), n // 3)
+        nd = min(int(.12 * SR if cap < full else .06 * SR), n - na)
+        x[:na] *= np.linspace(0, 1, na)
+        x[-nd:] *= np.linspace(1, 0, nd)
+        add(voc, x, int(wa * SR), 1.0)
+
+    # the music bed ducks under the voice (40 ms smoothed activity envelope)
+    if voc.any():
+        act = np.convolve(np.abs(voc), np.ones(int(.04 * SR)) / (0.04 * SR), 'same')
+        mx = float(act.max())
+        if mx > 1e-9:
+            duck = 1 - (1 - VOC_DUCK) * np.clip(act / mx, 0, 1)
+            left *= duck
+            right *= duck
+        add(left, voc, 0, .92)
+        add(right, voc, 0, .55)
+        delayed = np.zeros(total)      # 7 ms Haas delay for stereo width
+        add(delayed, voc, int(.007 * SR), 1.0)
+        add(right, delayed, 0, .42)
 
     # gentle master fade-out
     fade = np.ones(total)

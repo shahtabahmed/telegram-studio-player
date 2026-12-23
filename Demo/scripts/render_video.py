@@ -60,10 +60,14 @@ def stage() -> Path:
     else:
         # fresh clone without the local font files: keep the CDN stylesheet
         shutil.copy2(DEMO / 'fonts.css', STAGE / 'fonts.css')
-    src = BUILD / 'assets_src'
-    subprocess.run([sys.executable, str(HERE / 'embed_assets.py'),
-                    str(src / 'camp_tall.png'), str(src / 'album.jpg'),
-                    str(src / 'avatar.png'), str(src / 'lake.jpg')], check=True)
+    repo_css = (DEMO / 'assets.css').read_text(encoding='utf-8')
+    if 'data:image/' not in repo_css:
+        # placeholder css -> bake the photographic plate in (needs the src images)
+        src = BUILD / 'assets_src'
+        subprocess.run([sys.executable, str(HERE / 'embed_assets.py'),
+                        str(src / 'camp_tall.png'), str(src / 'album.jpg'),
+                        str(src / 'avatar.png'), str(src / 'lake.jpg')], check=True)
+    # else: the working copy is already baked — reuse it as-is
     shutil.copy2(DEMO / 'assets.css', STAGE / 'assets.css')
     return STAGE
 
