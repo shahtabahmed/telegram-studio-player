@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Player — for Telegram</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="assets.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="stage">
+
+  <!-- pastel backdrop behind the device -->
+  <div class="backdrop">
+    <div class="bd bd-a"></div>
+    <div class="bd bd-b"></div>
+    <div class="bd bd-c"></div>
+    <div class="bd bd-d"></div>
+  </div>
+
+  <!-- camera rig: everything inside is scaled for punch-in shots -->
+  <div class="cam" id="cam">
+    <div class="phone">
+      <div class="btn-side btn-l1"></div>
+      <div class="btn-side btn-l2"></div>
+      <div class="btn-side btn-l3"></div>
+      <div class="btn-side btn-r1"></div>
+      <div class="screen">
+
+        <div class="island"></div>
+        <div class="statusbar">
+          <span class="st-time">9:41</span>
+          <span class="st-icons">
+            <svg class="st-sig" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+            <svg class="st-wifi" viewBox="0 0 16 12"><path d="M8 10.7 6 8.5a3.3 3.3 0 0 1 4 0Zm3.4-4a5.9 5.9 0 0 0-6.8 0L3.2 5.1a8.3 8.3 0 0 1 9.6 0Z"/></svg>
+            <svg class="st-bat" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="1.8"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" opacity=".4"/></svg>
+          </span>
+        </div>
+
+        <!-- ================= CHAT ================= -->
+        <div class="scene sc-chat" id="scChat">
+          <div class="chat-nav">
+            <svg class="nav-back" viewBox="0 0 12 20"><path d="M10.5 1.5 2.5 10l8 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="chat-avatar" id="chatAvatar"><div class="ph-fallback" data-fb="avatar"></div></div>
+            <div class="chat-navname">
+              <b>Nadia</b>
+              <span>online</span>
+            </div>
+            <svg class="nav-ic" viewBox="0 0 20 20"><path d="M4 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm6 0a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" opacity=".9"/></svg>
+          </div>
+
+          <div class="chat-body">
+            <div class="chat-date"><span>Yesterday</span></div>
+
+            <div class="msg msg-in">
+              <div class="bubble bubble-photo">
+                <div class="ph ph-lake" id="photoLake"><div class="ph-fallback" data-fb="lake"></div></div>
+                <span class="meta">08:24</span>
+              </div>
+            </div>
+
+            <div class="msg msg-in">
+              <div class="bubble bubble-text">That trip was unreal. I cut the campfire video — the song from the car ride is attached, listen to it with headphones</div>
+            </div>
+
+            <div class="msg msg-in msg-album">
+              <div class="bubble bubble-video" id="videoThumb">
+                <div class="ph ph-camp" id="thumbCamp"><div class="ph-fallback" data-fb="camp"></div></div>
+                <span class="vdur">0:12</span>
+                <span class="meta on-media">08:25</span>
+              </div>
+              <div class="bubble bubble-music" id="musicBubble">
+                <div class="art art-album" id="bubbleArt"><div class="ph-fallback" data-fb="album"></div></div>
+                <div class="music-meta">
+                  <b>Northern Sky</b>
+                  <span>Aurora Fields · 3:12</span>
+                </div>
+                <svg class="music-play" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#007aff"/><path d="M15 12.2v11.6L24.4 18Z" fill="#fff"/></svg>
+              </div>
+            </div>
+
+            <div class="msg msg-out">
+              <div class="bubble bubble-text">downloading both — the lyrics view is unreal</div>
+            </div>
+          </div>
+
+          <div class="chat-input">
+            <svg class="in-clip" viewBox="0 0 20 20"><path d="M14.5 5.8v7.9a4.6 4.6 0 0 1-9.2 0V6.2a3 3 0 0 1 6 0v7.3a1.4 1.4 0 0 1-2.8 0V6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="in-ph">Message</span>
+            <svg class="in-mic" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <!-- ================= VIDEO PLAYER ================= -->
+        <div class="scene sc-player" id="scPlayer">
+          <div class="vidwrap" id="vidWrap">
+            <div class="ph ph-vid" id="videoArt"><div class="ph-fallback" data-fb="camp"></div></div>
+            <div class="vid-shade"></div>
+          </div>
+
+          <div class="vp-top" id="vpTop">
+            <svg class="vp-back" viewBox="0 0 12 20"><path d="M10.5 1.5 2.5 10l8 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="vp-title"><b>Nadia</b><span>video · 1080p</span></div>
+            <div class="vp-actions">
+              <svg class="vp-wave" id="btnAudio" viewBox="0 0 22 14"><path d="M1 7h2M5 4v6M9 1.5v11M13 4.5v5M17 2.5v9M21 7h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+              <span class="vp-cc" id="btnCC">CC</span>
+              <svg class="vp-more" viewBox="0 0 4 18"><circle cx="2" cy="2.2" r="1.9"/><circle cx="2" cy="9" r="1.9"/><circle cx="2" cy="15.8" r="1.9"/></svg>
+            </div>
+          </div>
+
+          <div class="vp-center" id="vpCenter">
+            <svg class="tr-skip" viewBox="0 0 30 30"><path d="M15 4.5a10.5 10.5 0 1 1-9.9 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4.4 8.2 5.3 12.6l4.3-1.7Z" fill="currentColor"/><text x="15" y="19.5" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor">10</text></svg>
+            <div class="tr-play" id="btnPlay">
+              <svg class="ic-pause" viewBox="0 0 28 32"><rect x="4" y="3" width="7.2" height="26" rx="2.4"/><rect x="16.8" y="3" width="7.2" height="26" rx="2.4"/></svg>
+              <svg class="ic-play" viewBox="0 0 28 32"><path d="M6 2.8v26.4c0 1.9 2.1 3 3.7 2L26 18.6c1.6-1 1.6-3.2 0-4.2L9.7 0.8C8.1-0.2 6 0.9 6 2.8Z" transform="translate(1 1) scale(.92)"/></svg>
+            </div>
+            <svg class="tr-skip" viewBox="0 0 30 30"><path d="M15 4.5a10.5 10.5 0 1 0 9.9 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M25.6 8.2l-.9 4.4-4.3-1.7Z" fill="currentColor"/><text x="15" y="19.5" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor">10</text></svg>
+          </div>
+
+          <div class="vp-bottom" id="vpBottom">
+            <div class="vp-times"><span id="vpElapsed">0:00</span><span id="vpRemain">−1:47</span></div>
+            <div class="vp-slider"><div class="vp-track"></div><div class="vp-fill" id="vpFill"></div><div class="vp-dot" id="vpDot"></div></div>
+            <div class="vp-trackmeta"><span class="vp-audiotag" id="vpAudioTag">English · Original</span><span class="vp-cctag" id="vpCcTag">CC · English</span></div>
+          </div>
+
+          <div class="vp-sub" id="vpSub"><span id="vpSubText">The fire crackles in the dark</span></div>
+
+          <!-- subtitles sheet -->
+          <div class="sheet sheet-dark" id="sheetCC">
+            <div class="sheet-grab"></div>
+            <div class="sheet-title">Subtitles</div>
+            <div class="row" data-cc="off"><span>Off</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-cc="en"><span>English</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-cc="de"><span>Deutsch</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-cc="auto"><span>Auto-translate</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+
+          <!-- audio tracks sheet -->
+          <div class="sheet sheet-dark" id="sheetAudio">
+            <div class="sheet-grab"></div>
+            <div class="sheet-title">Audio Track</div>
+            <div class="row" data-aud="en"><span>English <i class="orig">Original</i></span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-aud="de"><span>Deutsch</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-aud="fr"><span>Français</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="row" data-aud="ja"><span>日本語</span><svg class="row-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+
+        <!-- ================= MUSIC PLAYER ================= -->
+        <div class="scene sc-music" id="scMusic">
+          <div class="mu-bg" id="muBg"></div>
+
+          <div class="mu-nav">
+            <svg class="mu-down" viewBox="0 0 20 12"><path d="M1.5 1.5 10 10l8.5-8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="mu-navname"><b>Now Playing</b><span>from chat with Nadia</span></div>
+            <svg class="mu-eq" id="btnEQ" viewBox="0 0 22 18"><path d="M2 2v3M2 8v2M2 13v3M11 2v3M11 8v2M11 13v3M20 2v3M20 8v2M20 13v3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M2 6.5h18M2 11.5h9M13 11.5h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+          </div>
+
+          <div class="art art-big" id="bigArt"><div class="ph-fallback" data-fb="album"></div><div class="art-viz" id="artViz"></div></div>
+
+          <div class="mu-meta">
+            <b>Northern Sky</b>
+            <span>Aurora Fields</span>
+          </div>
+
+          <div class="mu-progress">
+            <div class="mu-slider"><div class="mu-track"></div><div class="mu-fill" id="muFill"></div><div class="mu-dot" id="muDot"></div></div>
+            <div class="mu-times"><span id="muElapsed">0:10</span><span id="muRemain">−3:02</span></div>
+          </div>
+
+          <div class="lyrics" id="lyrics"></div>
+
+          <div class="mu-controls">
+            <svg class="mu-prev" viewBox="0 0 24 22"><path d="M4 2v18M20 3.5v15L8.5 11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <div class="mu-play" id="btnMuPlay">
+              <svg class="ic-pause" viewBox="0 0 28 32"><rect x="4" y="3" width="7.2" height="26" rx="2.4"/><rect x="16.8" y="3" width="7.2" height="26" rx="2.4"/></svg>
+              <svg class="ic-play" viewBox="0 0 28 32"><path d="M6 2.8v26.4c0 1.9 2.1 3 3.7 2L26 18.6c1.6-1 1.6-3.2 0-4.2L9.7 0.8C8.1-0.2 6 0.9 6 2.8Z" transform="translate(1 1) scale(.92)"/></svg>
+            </div>
+            <svg class="mu-next" viewBox="0 0 24 22"><path d="M20 2v18M4 3.5v15L15.5 11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </div>
+
+          <!-- EQ sheet -->
+          <div class="sheet sheet-light" id="sheetEQ">
+            <div class="sheet-grab"></div>
+            <div class="eq-head">
+              <svg class="eq-back" viewBox="0 0 12 20"><path d="M10.5 1.5 2.5 10l8 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="eq-title">Studio EQ</div>
+              <div class="eq-reset" id="btnEQReset">Reset</div>
+            </div>
+            <div class="eq-presets" id="eqPresets">
+              <span class="chip" data-eq="flat">Flat</span>
+              <span class="chip" data-eq="bass">Bass Boost</span>
+              <span class="chip" data-eq="vocal">Vocal</span>
+              <span class="chip" data-eq="night">Night</span>
+              <span class="chip" data-eq="spatial">Spatial</span>
+            </div>
+            <div class="eq-board" id="eqBoard"></div>
+            <div class="eq-note">Applies to music and videos · remembered per output device</div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"><span id="toastText"></span></div>
+        <div class="tapflash" id="tapFlash"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>
