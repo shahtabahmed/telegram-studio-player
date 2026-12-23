@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 910" width="412" height="910">
+  <defs>
+    <clipPath id="r"><rect width="412" height="910" rx="28"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241a10"/><stop offset=".5" stop-color="#4a2a12"/><stop offset="1" stop-color="#120c07"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="412" height="910" fill="url(#bg)"/>
+    <ellipse cx="210" cy="520" rx="150" ry="110" fill="#ff9a3c" opacity=".55"/>
+    <ellipse cx="180" cy="560" rx="90" ry="70" fill="#ffd23c" opacity=".7"/>
+    <ellipse cx="240" cy="540" rx="60" ry="45" fill="#fff2a8" opacity=".6"/>
+    <rect y="640" width="412" height="270" fill="#170d05" opacity=".85"/>
+    <rect width="412" height="910" fill="url(#scrim)"/>
+    <!-- top bar -->
+    <path d="M24 62l-10 13 10 13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="52" y="72" fill="#fff" font-family="Inter,Arial" font-size="15" font-weight="600">Nadia</text>
+    <text x="52" y="90" fill="#ffffffbf" font-family="Inter,Arial" font-size="12">video · 1080p</text>
+    <rect x="270" y="58" width="28" height="17" rx="4" fill="#fff"/>
+    <text x="275" y="71" fill="#000" font-family="Inter,Arial" font-size="11" font-weight="700">CC</text>
+    <g fill="#fff"><circle cx="318" cy="66" r="2"/><circle cx="318" cy="72" r="2"/><circle cx="318" cy="78" r="2"/></g>
+    <g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M354 66h2M360 61v10M366 58v16M372 63v6M378 59v12M384 66h2" fill="none"/></g>
+    <!-- transport -->
+    <g stroke="#fff" fill="none" stroke-width="2.6" stroke-linecap="round">
+      <path d="M74 452a44 44 0 1 1-9 26"/><path d="M64 436l4 18 17-7z" fill="#fff" stroke="none"/>
+    </g>
+    <text x="74" y="458" fill="#fff" font-family="Inter,Arial" font-size="15" font-weight="600" text-anchor="middle">10</text>
+    <g fill="#fff"><rect x="190" y="428" width="10" height="42" rx="3"/><rect x="212" y="428" width="10" height="42" rx="3"/></g>
+    <g stroke="#fff" fill="none" stroke-width="2.6" stroke-linecap="round">
+      <path d="M338 478a44 44 0 1 0 9-26"/><path d="M348 494l-4-18-17 7z" fill="#fff" stroke="none"/>
+    </g>
+    <text x="338" y="484" fill="#fff" font-family="Inter,Arial" font-size="15" font-weight="600" text-anchor="middle">10</text>
+    <!-- subtitle -->
+    <rect x="86" y="742" width="240" height="34" rx="8" fill="#000" opacity=".5"/>
+    <text x="206" y="764" fill="#fff" font-family="Inter,Arial" font-size="16" font-weight="500" text-anchor="middle">The fire crackles in the dark</text>
+    <!-- bottom -->
+    <text x="20" y="836" fill="#ffffffeb" font-family="Inter,Arial" font-size="13" font-weight="500">0:06</text>
+    <text x="392" y="836" fill="#ffffffeb" font-family="Inter,Arial" font-size="13" font-weight="500" text-anchor="end">−1:41</text>
+    <rect x="20" y="846" width="372" height="3" rx="2" fill="#ffffff52"/>
+    <rect x="20" y="846" width="140" height="3" rx="2" fill="#fff"/>
+    <circle cx="160" cy="847" r="7" fill="#fff"/>
+    <text x="20" y="884" fill="#ffffffb8" font-family="Inter,Arial" font-size="11">English · Original</text>
+    <text x="392" y="884" fill="#ffffffb8" font-family="Inter,Arial" font-size="11" text-anchor="end">CC · English</text>
+  </g>
+</svg>
