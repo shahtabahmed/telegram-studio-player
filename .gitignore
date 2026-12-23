@@ -3,3 +3,6 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+
+# baked photographic assets for the render (see Demo/scripts/embed_assets.py)
+Demo/assets/*.jpg

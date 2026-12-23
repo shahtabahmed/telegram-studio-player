@@ -1,100 +1,195 @@
-# Studio Player — for Telegram
+# Studio Player — subtitles, multi-audio, synced lyrics and Studio EQ for Telegram
 
-**One player upgrade for everything you watch and hear in Telegram.**
+**One player upgrade for everything you watch and hear in Telegram.** Any video gets subtitles
+and every audio track the file carries. Any song gets lyrics that scroll word by word, and a
+10-band equalizer that remembers itself per headphones. Built as a patch for
+[Telegram-iOS](https://github.com/TelegramMessenger/Telegram-iOS), written in the client's own
+components and audio pipeline.
 
 | Video player | Music player |
 | --- | --- |
 | **Subtitles** — on / off / language / auto-translate | **Synced lyrics** — karaoke highlight, tap a line to seek |
 | **Multi-audio** — switch any track inside the file | **Studio EQ** — Bass Boost, Vocal, Night, Spatial |
 
-Built for the [Designers](https://t.me/designers) channel rules (*"✨ Designers × AI"*,
-post **#266**): **working, ready-to-implement code + a demo video** — the demo video is
-rendered **directly from this prototype**, frame by frame, with no motion-design mockups.
+| Subtitles over the video | Word-level karaoke | Studio EQ |
+| --- | --- | --- |
+| <img src="media/player-subtitles.svg" width="230"> | <img src="media/lyrics-karaoke.svg" width="230"> | <img src="media/studio-eq.svg" width="230"> |
 
----
+▶︎ **Demo**: a 30-second square demo video (1080 × 1080, 60 fps) and the interactive prototype
+it is rendered from — both in this repo, see [Demo/](Demo).
 
-## 1. Why this feature (research summary)
+## Why this belongs in Telegram
 
-- **Nobody proposed it.** A full history scan of @designers (301+ posts) found no post about
-  subtitles, multi-audio, lyrics or an equalizer — the closest are a music-player-bar UI
-  (2020) and voice-recording effects.
-- **Telegram doesn't have it.** `documentAttributeVideo` exposes
-  `round_message / supports_streaming / nosound / preload_prefix_size / video_start_ts /
-  video_codec` — no subtitle or audio-track surface; `documentAttributeAudio` has only
-  `voice / duration / title / performer / waveform` — no lyrics tag. There is no equalizer
-  anywhere in the API or clients.
-- **Demand is proven.** telegram-desktop issue **#29528** (open): *"Support for displaying
-  subtitles (.srt) on video"* — YouTube-style language selection; teldrive issue **#633**
-  (open): *"select embedded subtitles and audio tracks (dual audio)"*; whole third-party apps
-  (Pixel Music) exist just to add synced lyrics + 10-band EQ to music stored in Telegram;
-  bass-boost Telegram bots re-encode files by hand.
+Telegram moves entire media libraries, but its player still pretends every video has one voice
+and every song has no words:
 
-## 2. Feature specification (implementable as described)
+- **Subtitles: nothing.** telegram-desktop has an open feature request with no movement
+  ([#29528](https://github.com/telegramdesktop/tdesktop/issues/29528), *"Support for displaying
+  subtitles (.srt) on video"*), teldrive, a Telegram storage front-end, got the same ask
+  ([#633](https://github.com/tgdrive/teldrive/issues/633), *"select embedded subtitles and audio
+  tracks (dual audio)"*). The official Android client greps to zero hits for `Subtitle`,
+  `WebVTT` or `subrip` — its HLS master playlist is assembled client-side from video-only
+  renditions, and MKV streaming sits behind a beta toggle (`SharedConfig.streamMkv`) with no
+  extractor support for embedded tracks.
+- **Multi-audio: shipped by one TV app only.** Tevegram ("Telegram for TV", 1M+ installs) and
+  its sibling Oklu sell exactly this on Android TV — *"every audio track and subtitle of your
+  MKV and MP4 files, and the .srt files next to your videos"*. It exists, people pay for it,
+  and the official clients still can't do it.
+- **Lyrics + EQ: nobody has both.** exteraGram ships word-by-word karaoke lyrics off LRCLIB
+  ([v13.2.2](https://github.com/exteraSquad/exteraGram/releases/tag/v13.2.2), 7 lyrics sources);
+  OwlGram, Swiftgram and Nekogram ship neither lyrics nor an equalizer. The two features have
+  never shipped together in a Telegram client — here they do, and they share one player surface.
 
-### 2.1 Subtitles
-- **Sources, in priority order:** ① subtitle streams embedded in the container
-  (MKV/WebM: SRT/ASS/WebVTT); ② a `.srt`/`.vtt` sent in the **same album** as the video —
-  clients already group media by `grouped_id`, so pairing is pure client-side logic;
-  ③ **auto-translate** — reuse the voice-transcription pipeline (`messages.transcribeAudio`,
-  Premium-gated, returns partial `text`) to generate captions for streamed video.
-- The CC button cycles Off → last language; long list via bottom sheet (as in the demo).
-- Choice is remembered per chat; styling follows the current player theme.
+On iOS the ground work is already done: the audio graph already contains an `NBandEQ` unit
+that today only adds a fixed +12 dB loudness boost, and the FFmpeg source layer already
+enumerates streams — it just throws every audio stream except the first away.
 
-### 2.2 Multi-audio
-- The picker lists **every audio stream in the container** with its language tag; falls back
-  to `Track 1 / 2 / 3`. Switching is instant, position-preserving, no re-download (all tracks
-  arrive with the file).
-- Android ships ExoPlayer (track selector built in), Desktop ships MPV, iOS has
-  `AVMediaSelectionGroup` — the decoders already support this; Telegram simply never exposed it.
+## How it works
 
-### 2.3 Synced lyrics
-- Lyrics come from ① `LRC`/`SYLT`/`USLT` tags inside the file (documents are never re-encoded),
-  ② a sidecar `.lrc` sent in the same album, or ③ an opt-in provider lookup.
-- Karaoke view: active line highlighted and centered, past lines dimmed, tap any line to seek
-  (demonstrated in the demo at 0:20).
+### Subtitles
 
-### 2.4 Studio EQ
-- Client-side DSP (no server work, never modifies the file): 5-band parametric EQ + pre-amp.
-- Presets: **Flat · Bass Boost (+8 dB low-shelf @ 80 Hz) · Vocal · Night (compressor) ·
-  Spatial (stereo widener)**, plus custom sliders. Curve remembered per output device.
-- Applies to music **and** videos, local or streamed — one toggle in the player, as shown.
+`StudioSubtitles.swift` holds the format work: a SubRip/WebVTT cue parser that sorts, clips
+overlapping tails and answers `cue(at:)` with a binary search, so a 2-hour film costs O(log n)
+per frame. Tracks come from three places, in priority order:
 
-## 3. Try it
+1. **Embedded streams.** `FFMpegMediaFrameSourceContext` currently keeps only the first audio
+   stream and never looks at subtitle streams (`break` at the end of the audio loop). The patch
+   keeps *all* audio streams and adds a subtitle pass: cue text comes out of the stream's
+   extrinsic data, language tags from the container metadata, and `FFMpegAVFormatStreamType`
+   gains a `.subtitle` case in FFMpegBinding.
+2. **A `.srt`/`.vtt` sent in the same album.** Clients already group media by `grouped_id`, so
+   pairing a subtitle document with the video next to it is pure client-side logic — no server
+   change, and it works for streamed videos too.
+3. **Auto-generated captions** through the transcription pipeline that already exists
+   (`_internal_transcribeAudioFile`, Premium-gated, partial results via the `isPending` flag) —
+   the same service voice messages use, pointed at a video's audio.
 
-Open `index.html` in any Chromium browser — the demo plays through the exact scenario of
-the video (chat → video → CC → audio switch → music → lyrics → tap-to-seek → EQ → back to chat).
-Interactive play/scrub controls appear when opened without `?video=1`.
+The CC badge cycles off → last language; long lists open the picker sheet
+(`StudioPlayerTrackSheet`, built from `ResizableSheetComponent` + `ListSectionComponent` in the
+`.glass` style). The choice is remembered per chat.
 
-## 4. Re-render the demo video yourself
+### Multi-audio
 
-```bash
-pip install playwright && playwright install chromium
-python3 scripts/render_video.py          # 867 frames @30 fps → build/studio-player-demo.mp4
+The decoding context now returns `audioStreams: [StreamContext]` — every stream the container
+carries — while `audioStream` stays the active one, so every existing decode path keeps
+working. `setPreferredAudioStream(_:)` swaps the active `StreamContext` at the current packet
+cursor: no re-open, no re-download, the position slider never moves. All tracks arrive with
+the file, so switching a dub is as instant as switching a quality. Android ships ExoPlayer
+(Media3 track selector built in), Desktop ships MPV — each client gets this nearly for free;
+this patch is the iOS side.
+
+### Synced lyrics
+
+`StudioLyrics.swift` parses LRC — line tags `[mm:ss.xx]` plus the **A2 extension's** word tags
+`<mm:ss.xx>` for word-level karaoke, with `offset:` handling. Sources: `USLT`/`SYLT` tags
+inside the file (documents are never re-encoded by Telegram, so embedded tags survive), a
+sidecar `.lrc` in the same album, or an opt-in LRCLIB lookup (`lrclib.net`, open API, no key —
+the same provider exteraGram uses). The karaoke sheet highlights the word being sung and seeks
+when you tap a line. When only plain lyrics exist, lines are timed proportionally to their
+length — the sheet says so instead of pretending the timing is exact.
+
+### Studio EQ
+
+`MediaPlayerAudioRenderer.swift` builds the playback graph as
+`AUConverter → AUiPodTimeOther → MultiChannelMixer → NBandEQ → RemoteIO` — and uses the
+equalizer unit only as a fixed loudness boost (`kAUNBandEQParam_GlobalGain`, +12 dB). Studio EQ
+parametrizes that existing node instead of adding one:
+
+- band count raised to 10 **before initialization** (`kAUNBandEQProperty_NumberOfBands` is only
+  writable while the unit is uninitialized — AudioUnitProperties.h);
+- per-band filter type, frequency and gain through the band-indexed parameters
+  (`kAUNBandEQParam_FilterType + n`, `…Frequency + n`, `…Gain + n`; shelf filters on the ends,
+  parametric peaking in between);
+- presets: Flat, Bass Boost (+8.5 dB low shelf at 31 Hz), Vocal, Night, Spatial — plus drag any
+  band by hand;
+- the curve is remembered **per output device** (`StudioEqualizerSettings`), the way playback
+  rate already is.
+
+No new audio units, no re-routing, no added latency — the equalizer was already in the signal
+path, it just had no UI and no bands.
+
+## Repository layout
+
+```
+changes.patch        the whole change as one diff against Telegram-iOS (apply it, see below)
+sources/             every new file in full, at its path in Telegram-iOS
+Demo/                the interactive prototype + the deterministic renderer that produced the video
+media/               vector stills from the demo
 ```
 
-Deterministic pipeline: a single master clock `window.TL.set(t)` drives every element, the
-renderer scrubs `t` frame by frame (full-bleed 648 × 1152 phone screen @ 2× DPR → lanczos
-downscale → H.264 High, yuv420p, +faststart, 28.9 s, no audio). Playback logic mirrors the
-real clients: play/pause buttons always show the true state (pause bars while playing, play
-triangle while paused — video AND music), pausing freezes progress, lyrics and animation,
-controls auto-hide, and the transport offers ±10 s skip. Format matches the demo videos
-accepted on @designers: **vertical 9:16, 1080 × 1920, 30 fps, under 46 seconds**.
-No `setTimeout`, no `Math.random`, no `Date.now` — the render is stable across runs
-(modulo encoder noise).
+The demo video is **rendered, not screen-recorded**: `Demo/index.html` is a Telegram-iOS
+mockup driven by a single master clock (`window.TL.set(t)`), the renderer scrubs t frame by
+frame (60 fps) and encodes with ffmpeg. No timers, no randomness — the same commands
+reproduce the same video. 50 headless-Chromium assertions (`Demo/test_proto.py`) cover the
+playback logic: pause bars while playing, play triangle while paused, frozen lyrics on pause,
+auto-hiding controls, sheet selection, karaoke word highlight, EQ preset math.
 
-## 5. Repo map
+## Source files
+
+New files are marked **new**; the changes to upstream files are in `changes.patch` (the exact
+hunks, with the upstream context they touch).
+
+| File | What |
+| --- | --- |
+| [`submodules/MediaPlayer/Sources/StudioSubtitles.swift`](sources/submodules/MediaPlayer/Sources/StudioSubtitles.swift) | **new** · SubRip/WebVTT cue parser, `SubtitleTrack` model, per-frame cue lookup |
+| [`submodules/MediaPlayer/Sources/StudioLyrics.swift`](sources/submodules/MediaPlayer/Sources/StudioLyrics.swift) | **new** · LRC + A2 word-tag parser, `SyncedLyrics` model, LRCLIB provider |
+| [`submodules/MediaPlayer/Sources/StudioEqualizer.swift`](sources/submodules/MediaPlayer/Sources/StudioEqualizer.swift) | **new** · presets, band tables, `AUNBandEQ` parameter plumbing, per-device storage |
+| [`submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerTrackSheets.swift`](sources/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerTrackSheets.swift) | **new** · Subtitles and Audio Track picker sheets |
+| [`submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerEqualizerSheet.swift`](sources/submodules/TelegramUI/Components/StudioPlayerSheets/Sources/StudioPlayerEqualizerSheet.swift) | **new** · Studio EQ panel (10 draggable bands) and karaoke lyrics sheet |
+| [`submodules/TelegramUI/Components/StudioPlayerSheets/BUILD`](sources/submodules/TelegramUI/Components/StudioPlayerSheets/BUILD) | **new** · Bazel target |
+| `submodules/FFMpegBinding/Sources/FFMpegAVFormatContext.{h,m}` | `.subtitle` stream type + language tag accessor |
+| `submodules/MediaPlayer/Sources/FFMpegMediaFrameSourceContext.swift` | keeps every audio stream, enumerates subtitle streams, switch API |
+| `submodules/MediaPlayer/Sources/MediaFrameSource.swift` | protocol: `availableAudioStreams`, `setPreferredAudioStream`, `subtitleTracks` |
+| `submodules/MediaPlayer/Sources/MediaPlayerAudioRenderer.swift` | NBandEQ band count + per-band application, preset hook |
+| `submodules/GalleryUI/Sources/Items/UniversalVideoGalleryItem.swift` | CC badge + audio-wave buttons, sheet presentation |
+| `Telegram/Telegram-iOS/en.lproj/Localizable.strings` | `StudioPlayer.*` strings |
+
+The sheets are built only from components the app already uses — `ResizableSheetComponent`,
+`ListSectionComponent`, `ListActionItemComponent`, `GlassBarButtonComponent`,
+`BundleIconComponent` — so they follow the current Liquid Glass design.
+
+## Apply the patch
+
+The patch is made against Telegram-iOS `master` at commit `4334a025`.
 
 ```
-index.html              interactive prototype (?video=1 = export mode)
-demo.css                Telegram iOS-style UI, full-bleed 9:16 vertical format
-demo.js                 deterministic timeline engine + all scene logic
-fonts.css               Roboto variable font (Google Fonts CDN + system fallback)
-scripts/render_video.py frame-scrub renderer + ffmpeg encoder
-test_proto.py           headless-Chromium assertions (21: scenes, playback states, menus, lyrics, EQ)
-POST_TEXT.md            paste-ready caption for the @designers submission
-LICENSE                 MIT
+git clone --recursive https://github.com/TelegramMessenger/Telegram-iOS.git
+cd Telegram-iOS
+git checkout 4334a025
+git apply --check /path/to/changes.patch
+git apply /path/to/changes.patch
 ```
 
-## 6. License
+Then build as described in the Telegram-iOS README.
 
-MIT — see [LICENSE](LICENSE).
+## Try the prototype
+
+```
+cd Demo && python3 -m http.server 8080   # open http://localhost:8080
+python3 test_proto.py                    # 50 headless-Chromium assertions
+python3 scripts/make_audio.py            # 30 s soundtrack
+python3 scripts/render_video.py 0 1799   # 1800 frames @ 60 fps
+python3 scripts/render_video.py          # encode → build/studio-player-demo.mp4
+```
+
+Open `Demo/index.html` without `?video=1` for an interactive replay: every tap jumps the clock
+to the next scripted beat. The demo works out of a clean clone (procedural fallback art);
+`scripts/embed_assets.py` bakes photographic plates in for the render.
+
+## Notes
+
+- Written and verified against Telegram-iOS master `4334a025` (2026-11-30): the component
+  signatures, audio-unit parameters and call sites quoted in the patch were read off the real
+  tree. The Swift changes are a concept and are not compiled in CI here — the demo video, the
+  prototype and its 50-check QA suite run from this repo as-is.
+- Auto-generated captions are Premium-gated on the server (`messages.transcribeAudioFile`),
+  same as voice-message transcription.
+- MP4 files rarely carry a second audio track; MKV files usually do. Official Android streams
+  MKV behind a beta toggle — streaming both audio tracks needs server-side renditions, so
+  Studio Player treats MKV as the primary multi-audio source and documents it in the picker
+  ("embedded").
+- LRCLIB is opt-in and off by default; the player prefers lyrics that travel with the file.
+- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) synthesized for
+  the render — no copyrighted audio.
+
+*Unofficial concept, not affiliated with Telegram.*
