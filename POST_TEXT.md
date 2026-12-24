@@ -5,6 +5,20 @@ Replace `@your_handle` with your Telegram username, and put the repo link in "So
 
 ---
 
+## Formal variant (recommended)
+
+🎬 **Studio Player**
+
+A media player for Telegram, built as native Swift modules for the iOS client: sync-adjustable subtitles, word-level karaoke lyrics, and a 10-band equalizer. The demo runs it on real content — an actual film scene with its official subtitles, switching between the film's original audio and its music-only track, and a no-copyright song whose lyrics highlight word by word, in sync with the vocals.
+
+By @your_handle · Source Code
+
+*Demo content: "Sintel" © Blender Foundation — CC-BY 3.0 · Song: Janji — Heroes Tonight (feat. Johnning) [NCS Release]*
+
+---
+
+## Detailed variant
+
 🎬 Studio Player
 
 Real footage, real subtitles, real music. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player the demo plays the classic no-copyright NCS track "Heroes Tonight" by Janji — its real lyrics light up word by word, in sync with the actual vocal from the master, straight from LRCLIB timing — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
