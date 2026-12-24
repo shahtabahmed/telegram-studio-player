@@ -9,7 +9,11 @@ Replace `@your_handle` with your Telegram username, and put the repo link in "So
 
 🎬 **Studio Player**
 
-A media player for Telegram, built as native Swift modules for the iOS client: sync-adjustable subtitles, word-level karaoke lyrics, and a 10-band equalizer. The demo runs it on real content — an actual film scene with its official subtitles, switching between the film's original audio and its music-only track, and a no-copyright song whose lyrics highlight word by word, in sync with the vocals.
+A media player for Telegram, built as native Swift modules for the iOS client. The demo shows both features:
+
+- **Video player**: subtitles with a view option, and multi-audio switching — move between the film's original audio and its music-only track without losing your position.
+
+- **Music player**: a no-copyright song with its lyrics highlighted word by word, in sync with the vocals, plus a 10-band Studio EQ.
 
 By @your_handle · Source Code
 
