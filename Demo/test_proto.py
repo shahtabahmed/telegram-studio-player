@@ -65,7 +65,16 @@ def main():
         page.evaluate('window.TL.set(1000)')
         check('chat visible at t=1.0s', page.evaluate("document.getElementById('scChat').style.opacity") == '1')
         check('video thumbnail present', page.is_visible('#videoThumb'))
-        check('music bubble titled Northern Sky', page.inner_text('#musicBubble b') == 'Northern Sky')
+        check('music bubble titled Heroes Tonight', page.inner_text('#musicBubble b') == 'Heroes Tonight', page.inner_text('#musicBubble b'))
+        check('music file is its own message (real Telegram behaviour)',
+              page.evaluate("document.getElementById('musicBubble').closest('.msg') !== "
+                            "document.getElementById('videoThumb').closest('.msg')"))
+        check('music bubble not clipped at the screen edge',
+              page.evaluate("""(() => {
+                const b = document.getElementById('musicBubble').getBoundingClientRect();
+                const s = document.querySelector('.screen').getBoundingClientRect();
+                return b.right <= s.right - 6 && b.left >= s.left + 6;
+              })()"""))
 
         # 7 — punch-in opens the video player playing, then expands full-bleed
         page.evaluate('window.TL.set(3000)')
@@ -144,8 +153,9 @@ def main():
         cam = page.evaluate('window.TL.debug(16100).cam')
         check('music device shot at 1.28x', abs(cam - 1.28) < 0.03, cam)
         check('music scene visible', float(page.evaluate("document.getElementById('scMusic').style.opacity")) > 0.9)
-        check('8 lyric lines built', page.evaluate("document.querySelectorAll('.lrc-line').length") == 8)
-        check('elapsed reads 0:10', page.inner_text('#muElapsed') == '0:10', page.inner_text('#muElapsed'))
+        check('10 lyric lines built (real LRCLIB verse + chorus)', page.evaluate("document.querySelectorAll('.lrc-line').length") == 10)
+        check('elapsed reads 0:07', page.inner_text('#muElapsed') == '0:07', page.inner_text('#muElapsed'))
+        check('track title is Heroes Tonight', page.inner_text('.mu-meta b') == 'Heroes Tonight')
 
         # 19 — karaoke word highlight
         page.evaluate('window.TL.set(19000)')
@@ -168,12 +178,15 @@ def main():
         check('slider fill follows gain', h > 30, h)
         check('EQ toast', page.inner_text('#toastText') == 'Studio EQ · Bass Boost')
 
-        # 21 — tap-to-seek on a lyric line
+        # 21 — tap-to-seek lands on the chorus of the real song
         page.evaluate('window.TL.set(25600)')
         info = page.evaluate('window.TL.debug(25600)')
-        check('seek lands on line 6', info['lyric'] == 5, info['lyric'])
-        check('song clock jumped forward', info['songT'] > 28.0, info['songT'])
-        check('seek toast', page.inner_text('#toastText') == 'Seek · 0:28')
+        check('seek lands on the chorus line', info['lyric'] == 8, info['lyric'])
+        check('song clock jumped to the chorus', info['songT'] > 37.0, info['songT'])
+        check('seek toast', page.inner_text('#toastText') == 'Seek · 0:38')
+        check('chorus line text is the real lyric',
+              page.inner_text(".lrc-line:nth-child(9)") == 'We are heroes tonight',
+              page.inner_text(".lrc-line:nth-child(9)"))
 
         # 22 — outro returns to chat with the now-playing header
         page.evaluate('window.TL.set(29000)')
