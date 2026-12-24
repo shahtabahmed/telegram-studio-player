@@ -7,11 +7,11 @@ Replace `@your_handle` with your Telegram username, and put the repo link in "So
 
 🎬 Studio Player
 
-Real footage, real subtitles. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player a full-band track — drums, bass, chords — carries a vocal that sings the lyrics word by word in sync with the karaoke highlight — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
+Real footage, real subtitles, real music. The demo runs an actual scene from Sintel (Blender Foundation) with its official synced captions — tap CC and they're on, pause and they freeze with the picture. Tap the wave to switch the file's audio tracks — the dialogue audibly drops out when you pick the second track, without losing your position. In the music player the demo plays the classic no-copyright NCS track "Heroes Tonight" by Janji — its real lyrics light up word by word, in sync with the actual vocal from the master, straight from LRCLIB timing — tap a line to jump — and Studio EQ adds bass boost, vocal clarity or night mode to everything you play.
 
 By @your_handle · Source Code
 
-*Demo content: "Sintel" © Blender Foundation — cc.by 3.0*
+*Demo content: "Sintel" © Blender Foundation — CC-BY 3.0 · Song: Janji — Heroes Tonight (feat. Johnning) [NCS Release], ncs.io/ht*
 
 ---
 
@@ -19,11 +19,11 @@ By @your_handle · Source Code
 
 🎬 Studio Player
 
-Real movie, real synced subtitles, real audio-track switching — plus karaoke lyrics sung by a synced vocal take and a 10-band Studio EQ.
+Real movie, real synced subtitles, real audio-track switching — plus a real no-copyright NCS song with its real lyrics on a word-level karaoke view, and a 10-band Studio EQ.
 
 By @your_handle · Source Code
 
-*Demo content: "Sintel" © Blender Foundation — cc.by 3.0*
+*Demo content: "Sintel" © Blender Foundation — CC-BY 3.0 · Song: Janji — Heroes Tonight (feat. Johnning) [NCS Release], ncs.io/ht*
 
 ---
 
@@ -35,11 +35,12 @@ By @your_handle · Source Code
 2. Push the repo to GitHub first — the caption links it as "Source Code".
 3. Emoji + bold title, imperative body, "By @handle · Source Code" line — matches the
    channel's post anatomy (post #266 rules: working code + demo video).
-4. The CC-BY attribution line stays in the caption — Blender's license requires it when
-   the footage is shown publicly.
+4. The attribution line stays in the caption — Blender's CC-BY requires it for the footage,
+   and NCS requires the track credit for the song.
 5. What the demo actually shows (all real, no mock data in the player):
    - the movie is Sintel 1:57–2:09 (campfire scene), official English WEBVTT subtitles;
    - the audio switch is the film's real Original mix → real Music & Effects stem
      (that's why the dialogue disappears when the toast says "Audio · Music & Effects");
-   - the song ("Northern Sky") is written, arranged and synthesized for the demo — drums, bass,
-     chords and plucks under a synthetic TTS vocal singing the original lyrics — no copyrighted music.
+   - the song is the real NCS release "Janji — Heroes Tonight (feat. Johnning)" — the
+     320 kbps master plays through the player clock and the karaoke highlights ride the
+     real vocal, timed by LRCLIB synced lyrics (no synthesized music, no TTS vocals).
