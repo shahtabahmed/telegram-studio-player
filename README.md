@@ -17,8 +17,9 @@ components and audio pipeline.
 
 ▶︎ **Demo**: a 30-second square demo video (1080 × 1080, 60 fps) and the interactive prototype
 it is rendered from — both in this repo, see [Demo/](Demo). The player in the demo runs
-**real movie content**: Sintel (© Blender Foundation, CC-BY) with its official English
-subtitles and its real Original / Music & Effects audio tracks.
+**real content**: Sintel (© Blender Foundation, CC-BY) with its official English subtitles and
+its real Original / Music & Effects audio tracks, and the music demo plays the real NCS release
+**Janji — Heroes Tonight (feat. Johnning)** with its real LRCLIB-synced lyrics.
 
 ## Why this belongs in Telegram
 
@@ -132,21 +133,21 @@ a pure function of the playback clock, so the picture pauses, resumes and freeze
 like a real player. The subtitles are the film's **official English WEBVTT cues** looked up
 by movie position (they pause with the picture); the audio switch at 11.4 s crossfades from
 the real Original mix to the real **Music & Effects stem** from blender.org — the dialogue
-audibly drops out, exactly what switching tracks does. The karaoke section is **actually sung**
-over a full-band arrangement: the lyric lines are exactly one 3.4 s bar apart, so the song
-runs at 70.59 BPM with one chord per line (Am – F – C … F after the seek) — kick/snare/hat
-groove, side-chained sub bass, detuned pads, a dotted-eighth arp pluck and a bell motif
-(`scripts/make_audio.py`). The vocal lines are synthesized with a TTS engine, silence-trimmed,
-tempo-fitted to the exact cue windows (`scripts/make_vocals.py`, cached in `build/vocals/`)
-and mixed with a produced chain — double-tracked takes, dotted-eighth slap delay, room
-reverb — on the karaoke windows while the bed ducks underneath. The scripted seek at 25.1 s
-is an audible 80 ms player gap into a fresh downbeat, and the line it interrupts fades out
-mid-word, like a real player scrubbing. The README stills in `media/` are **real captures**
+audibly drops out, exactly what switching tracks does. The music demo plays a **real,
+no-copyright song**: Janji — *Heroes Tonight (feat. Johnning)* — the classic NCS release
+(free with credit, [ncs.io/ht](https://ncs.io/ht)). The soundtrack is sampled from the real
+320 kbps master strictly through the same playback clock (`scripts/make_audio.py`): pauses
+are silent, and the scripted seek at 25.1 s is an audible 80 ms player gap into the chorus.
+The karaoke highlight rides the **real vocal**: the lyric lines and timings are the track's
+LRCLIB synced lyrics (lrclib.net record 2117893) — words are timed across each line window
+exactly the way the Swift engine times LRCLIB lines without A2 word tags — so a line lights
+up only while it is actually being sung, and the seek lands on "We are heroes tonight" as
+Johnning sings it. The README stills in `media/` are **real captures**
 of this demo: `scripts/capture_stills.py` scrubs the renderer to the exact video beats and
 screenshots the phone screen (the WebP plates are embedded in the SVG wrappers, so the repo
 stays text-only). The movie renders letterboxed
 (2.35:1 strip on black), the way a real portrait-mode player contains a cinemascope film.
-65 headless-Chromium assertions (`Demo/test_proto.py`) cover the playback logic and the
+69 headless-Chromium assertions (`Demo/test_proto.py`) cover the playback logic and the
 Telegram skin: pause bars while playing, play triangle while paused, frozen subtitles on
 pause, auto-hiding controls, sheet selection, karaoke word highlight, EQ preset math,
 wallpaper, pill header, read ticks, emoji pop, sprite scrub determinism, letterbox geometry.
@@ -195,10 +196,9 @@ Then build as described in the Telegram-iOS README.
 
 ```
 cd Demo && python3 -m http.server 8080   # open http://localhost:8080
-python3 test_proto.py                    # 65 headless-Chromium assertions
+python3 test_proto.py                    # 69 headless-Chromium assertions
 python3 test_stream_mode.py              # fresh-clone streaming check
-python3 scripts/make_vocals.py           # real vocal take for the karaoke lines (z-ai TTS)
-python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + full-band song)
+python3 scripts/make_audio.py            # 30 s soundtrack (real Sintel audio + real NCS song)
 python3 scripts/capture_stills.py        # README stills: real screenshots of the demo beats
 python3 scripts/render_video.py 0 1799   # 1800 frames @ 60 fps
 python3 scripts/render_video.py          # encode → build/studio-player-demo-final.mp4
@@ -223,7 +223,7 @@ for a local render, while a clean clone falls back to procedural art (`html.noim
 - Written and verified against Telegram-iOS master `4334a025` (2026-11-30): the component
   signatures, audio-unit parameters and call sites quoted in the patch were read off the real
   tree. The Swift changes are a concept and are not compiled in CI here — the demo video, the
-  prototype and its 65-check QA suite run from this repo as-is.
+  prototype and its 69-check QA suite run from this repo as-is.
 - Auto-generated captions are Premium-gated on the server (`messages.transcribeAudioFile`),
   same as voice-message transcription.
 - MP4 files rarely carry a second audio track; MKV files usually do. Official Android streams
@@ -231,10 +231,13 @@ for a local render, while a clean clone falls back to procedural art (`html.noim
   Studio Player treats MKV as the primary multi-audio source and documents it in the picker
   ("embedded").
 - LRCLIB is opt-in and off by default; the player prefers lyrics that travel with the file.
-- The 30-second demo uses a fictional track ("Northern Sky" by Aurora Fields) written, arranged
-  and synthesized for the render — drums, sub bass, pads, plucks around a synthetic TTS voice
-  singing the original lyrics (`scripts/make_audio.py`, `scripts/make_vocals.py`) — no
-  copyrighted audio. The video content is real:
+- The 30-second demo uses real, credited audio and footage. The song is a genuinely free
+  NCS release used with credit, as its usage policy requires:
+
+  **Song** — *Janji — Heroes Tonight (feat. Johnning)* [NCS Release], free to use with credit
+  per the [NCS usage policy](https://ncs.io/usage-policy) · [ncs.io/ht](https://ncs.io/ht).
+  Master downloaded from the release's official contentUrl; lyrics + line timings from
+  [LRCLIB](https://lrclib.net) (open API).
 
   **Demo footage** — *Sintel* © Blender Foundation | [sintel.org](https://durian.blender.org),
   licensed CC-BY 3.0. Movie cut and English mix from the shaka-demo-assets DASH rendition
